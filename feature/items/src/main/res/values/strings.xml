@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="items_title">在庫</string>
+  <string name="items_filter_all">すべて</string>
   <string name="items_filter_out_of_stock">なしのみ</string>
   <string name="items_in_stock">あり</string>
   <string name="items_out_of_stock">なし</string>

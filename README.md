@@ -7,7 +7,7 @@
 
 - 商品の一覧表示（商品名・購入場所・ストックの有無）
 - 「あり」「なし」の切り替え
-- 「なし」の商品だけに絞り込み
+- 下部のツールバーで「すべて」と「なしのみ」を切り替え
 
 データはメモリ上の仮実装です。アプリのプロセスが終了すると初期値に戻ります。
 
@@ -50,6 +50,7 @@ graph LR
 | --- | --- |
 | KotlinとJetpack Compose | Android公式の推奨構成。状態から画面を組み立てられる |
 | 1 ActivityとNavigation Compose | 画面遷移を型付きの定義にまとめられる |
+| Material 3 Expressiveとdynamic color | 最新のデザインを標準コンポーネントで実現できる。端末の配色になじむ |
 | Hilt | 依存関係の不足をビルド時に検出できる |
 | マルチモジュール | 依存の向きをGradleで強制できる |
 | `feature → domain ← data` | データの保存先を差し替えても画面に影響しない |
@@ -65,7 +66,7 @@ graph LR
 必要な環境は次のとおりです。
 
 - JDK 17以上
-- Android SDK Platform 37.2（対応端末はAndroid 8.0以上）
+- Android SDK Platform 37.2（対応端末はAndroid 12以上）
 
 ```sh
 ./gradlew test lintDebug assembleDebug

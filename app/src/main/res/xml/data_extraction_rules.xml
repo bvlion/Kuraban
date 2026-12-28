@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 12 以降向け。allowBackup=false と同じく、何もバックアップ・移行しない -->
+<!-- allowBackup=false と合わせて、何もバックアップ・移行しない -->
 <data-extraction-rules>
   <cloud-backup>
     <exclude domain="root" />

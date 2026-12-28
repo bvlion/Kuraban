@@ -1,7 +1,7 @@
 [versions]
 compileSdk = "37"
 compileSdkMinor = "2"
-minSdk = "26"
+minSdk = "31"
 targetSdk = "37"
 
 androidGradlePlugin = "9.5.3"
