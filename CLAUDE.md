@@ -23,8 +23,9 @@
 
 ## デザイン
 
-- Material 3 Expressive の標準コンポーネントを使う。色・形・文字は既定に従う
-- 色は端末の配色（dynamic color）を使う。固定の色を書かない
+- Material 3 Expressive の標準コンポーネントを使う。形と文字は既定に従う
+- 色は端末の配色（dynamic color）の役割色を使う。固定の色を書かない
+- ストックの選択色は「あり」が `secondaryContainer`。「なし」は `errorContainer` で目立たせる
 - タイトルを置くだけのヘッダ（TopAppBar）は作らない。edge-to-edge で内容を画面の端まで使う
 
 ## コードスタイル

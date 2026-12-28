@@ -33,6 +33,8 @@ import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonColors
+import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -181,11 +183,21 @@ private fun StockSelector(
   isInStock: Boolean,
   onStockChange: (Boolean) -> Unit,
 ) {
+  val colorScheme = MaterialTheme.colorScheme
+  // 切らした商品が目に留まるように「なし」だけを目立つ色にする
   ConnectedChoice(
     firstLabel = stringResource(R.string.items_in_stock),
     secondLabel = stringResource(R.string.items_out_of_stock),
     firstSelected = isInStock,
     onSelect = onStockChange,
+    firstColors = ToggleButtonDefaults.colors(
+      checkedContainerColor = colorScheme.secondaryContainer,
+      checkedContentColor = colorScheme.onSecondaryContainer,
+    ),
+    secondColors = ToggleButtonDefaults.colors(
+      checkedContainerColor = colorScheme.errorContainer,
+      checkedContentColor = colorScheme.onErrorContainer,
+    ),
   )
 }
 
@@ -220,6 +232,8 @@ private fun ConnectedChoice(
   secondLabel: String,
   firstSelected: Boolean,
   onSelect: (isFirst: Boolean) -> Unit,
+  firstColors: ToggleButtonColors = ToggleButtonDefaults.colors(),
+  secondColors: ToggleButtonColors = ToggleButtonDefaults.colors(),
 ) {
   Row(
     modifier = Modifier.selectableGroup(),
@@ -229,6 +243,7 @@ private fun ConnectedChoice(
       checked = firstSelected,
       onCheckedChange = { onSelect(true) },
       shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
+      colors = firstColors,
       modifier = Modifier.semantics { role = Role.RadioButton },
     ) {
       Text(firstLabel)
@@ -237,6 +252,7 @@ private fun ConnectedChoice(
       checked = !firstSelected,
       onCheckedChange = { onSelect(false) },
       shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
+      colors = secondColors,
       modifier = Modifier.semantics { role = Role.RadioButton },
     ) {
       Text(secondLabel)
