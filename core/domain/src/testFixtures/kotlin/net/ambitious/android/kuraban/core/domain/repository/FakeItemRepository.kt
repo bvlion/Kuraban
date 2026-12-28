@@ -6,13 +6,13 @@ import kotlinx.coroutines.flow.update
 import net.ambitious.android.kuraban.core.domain.model.Item
 
 class FakeItemRepository(initialItems: List<Item> = emptyList()) : ItemRepository {
-    private val items = MutableStateFlow(initialItems)
+  private val items = MutableStateFlow(initialItems)
 
-    override fun observeItems(): Flow<List<Item>> = items
+  override fun observeItems(): Flow<List<Item>> = items
 
-    override suspend fun setItemStock(itemId: String, isInStock: Boolean) {
-        items.update { current ->
-            current.map { if (it.id == itemId) it.copy(isInStock = isInStock) else it }
-        }
+  override suspend fun setItemStock(itemId: String, isInStock: Boolean) {
+    items.update { current ->
+      current.map { if (it.id == itemId) it.copy(isInStock = isInStock) else it }
     }
+  }
 }

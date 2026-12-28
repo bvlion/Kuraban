@@ -1,31 +1,31 @@
 plugins {
-    alias(libs.plugins.android.library)
-    alias(libs.plugins.kotlin.compose)
+  alias(libs.plugins.android.library)
+  alias(libs.plugins.kotlin.compose)
 }
 
 android {
-    namespace = "net.ambitious.android.kuraban.core.ui"
-    compileSdk {
-        version = release(libs.versions.compileSdk.get().toInt()) {
-            minorApiLevel = libs.versions.compileSdkMinor.get().toInt()
-        }
+  namespace = "net.ambitious.android.kuraban.core.ui"
+  compileSdk {
+    version = release(libs.versions.compileSdk.get().toInt()) {
+      minorApiLevel = libs.versions.compileSdkMinor.get().toInt()
     }
+  }
 
-    defaultConfig {
-        minSdk = libs.versions.minSdk.get().toInt()
-    }
+  defaultConfig {
+    minSdk = libs.versions.minSdk.get().toInt()
+  }
 
-    buildFeatures {
-        compose = true
-    }
+  buildFeatures {
+    compose = true
+  }
 
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
+  compileOptions {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+  }
 }
 
 dependencies {
-    implementation(platform(libs.androidx.compose.bom))
-    implementation(libs.androidx.compose.material3)
+  implementation(platform(libs.androidx.compose.bom))
+  implementation(libs.androidx.compose.material3)
 }

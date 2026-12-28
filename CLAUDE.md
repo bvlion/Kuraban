@@ -21,6 +21,10 @@
 - ライブラリは公式情報で確認した最新の安定版。バージョンは `gradle/libs.versions.toml` に書く
 - 仕様の判断が必要な場合は勝手に決めず確認する
 
+## コードスタイル
+
+- インデントはスペース2つ（`.editorconfig` で指定）。自動生成される `gradlew` は対象外
+
 ## テストと検証
 
 - UseCaseとViewModelにはテストを書く。Fakeは `core:domain` のtestFixturesを使う

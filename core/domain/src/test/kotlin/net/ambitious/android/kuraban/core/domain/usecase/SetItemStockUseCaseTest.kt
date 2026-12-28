@@ -8,29 +8,29 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class SetItemStockUseCaseTest {
-    private val first = Item(id = "1", name = "牛乳", purchasePlace = "スーパー", isInStock = true)
-    private val second = Item(id = "2", name = "電池", purchasePlace = "ホームセンター", isInStock = false)
+  private val first = Item(id = "1", name = "牛乳", purchasePlace = "スーパー", isInStock = true)
+  private val second = Item(id = "2", name = "電池", purchasePlace = "ホームセンター", isInStock = false)
 
-    private val repository = FakeItemRepository(listOf(first, second))
-    private val setItemStock = SetItemStockUseCase(repository)
+  private val repository = FakeItemRepository(listOf(first, second))
+  private val setItemStock = SetItemStockUseCase(repository)
 
-    @Test
-    fun marksOnlyTheTargetItemOutOfStock() = runTest {
-        setItemStock(first.id, isInStock = false)
+  @Test
+  fun marksOnlyTheTargetItemOutOfStock() = runTest {
+    setItemStock(first.id, isInStock = false)
 
-        assertEquals(
-            listOf(first.copy(isInStock = false), second),
-            repository.observeItems().first(),
-        )
-    }
+    assertEquals(
+      listOf(first.copy(isInStock = false), second),
+      repository.observeItems().first(),
+    )
+  }
 
-    @Test
-    fun marksOnlyTheTargetItemInStock() = runTest {
-        setItemStock(second.id, isInStock = true)
+  @Test
+  fun marksOnlyTheTargetItemInStock() = runTest {
+    setItemStock(second.id, isInStock = true)
 
-        assertEquals(
-            listOf(first, second.copy(isInStock = true)),
-            repository.observeItems().first(),
-        )
-    }
+    assertEquals(
+      listOf(first, second.copy(isInStock = true)),
+      repository.observeItems().first(),
+    )
+  }
 }

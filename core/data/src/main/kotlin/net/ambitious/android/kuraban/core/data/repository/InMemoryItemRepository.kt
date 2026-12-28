@@ -12,13 +12,13 @@ import net.ambitious.android.kuraban.core.domain.repository.ItemRepository
 /** メモリ上の仮実装。プロセスが終了すると初期データに戻る。 */
 @Singleton
 internal class InMemoryItemRepository @Inject constructor() : ItemRepository {
-    private val items = MutableStateFlow(SampleItems)
+  private val items = MutableStateFlow(SampleItems)
 
-    override fun observeItems(): Flow<List<Item>> = items.asStateFlow()
+  override fun observeItems(): Flow<List<Item>> = items.asStateFlow()
 
-    override suspend fun setItemStock(itemId: String, isInStock: Boolean) {
-        items.update { current ->
-            current.map { if (it.id == itemId) it.copy(isInStock = isInStock) else it }
-        }
+  override suspend fun setItemStock(itemId: String, isInStock: Boolean) {
+    items.update { current ->
+      current.map { if (it.id == itemId) it.copy(isInStock = isInStock) else it }
     }
+  }
 }

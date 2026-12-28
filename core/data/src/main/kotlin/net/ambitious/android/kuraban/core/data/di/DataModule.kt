@@ -10,6 +10,6 @@ import net.ambitious.android.kuraban.core.domain.repository.ItemRepository
 @Module
 @InstallIn(SingletonComponent::class)
 internal interface DataModule {
-    @Binds
-    fun bindItemRepository(repository: InMemoryItemRepository): ItemRepository
+  @Binds
+  fun bindItemRepository(repository: InMemoryItemRepository): ItemRepository
 }

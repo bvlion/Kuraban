@@ -17,36 +17,36 @@ import net.ambitious.android.kuraban.core.domain.usecase.SetItemStockUseCase
 
 @HiltViewModel
 class ItemsViewModel @Inject constructor(
-    private val savedStateHandle: SavedStateHandle,
-    observeItems: ObserveItemsUseCase,
-    private val setItemStock: SetItemStockUseCase,
+  private val savedStateHandle: SavedStateHandle,
+  observeItems: ObserveItemsUseCase,
+  private val setItemStock: SetItemStockUseCase,
 ) : ViewModel() {
 
-    @OptIn(ExperimentalCoroutinesApi::class)
-    val uiState: StateFlow<ItemsUiState> = savedStateHandle
-        .getStateFlow(OUT_OF_STOCK_ONLY_KEY, false)
-        .flatMapLatest { outOfStockOnly ->
-            observeItems(outOfStockOnly).map { items ->
-                ItemsUiState.Success(items = items, outOfStockOnly = outOfStockOnly)
-            }
-        }
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = ItemsUiState.Loading,
-        )
-
-    fun setOutOfStockOnly(outOfStockOnly: Boolean) {
-        savedStateHandle[OUT_OF_STOCK_ONLY_KEY] = outOfStockOnly
+  @OptIn(ExperimentalCoroutinesApi::class)
+  val uiState: StateFlow<ItemsUiState> = savedStateHandle
+    .getStateFlow(OUT_OF_STOCK_ONLY_KEY, false)
+    .flatMapLatest { outOfStockOnly ->
+      observeItems(outOfStockOnly).map { items ->
+        ItemsUiState.Success(items = items, outOfStockOnly = outOfStockOnly)
+      }
     }
+    .stateIn(
+      scope = viewModelScope,
+      started = SharingStarted.WhileSubscribed(5_000),
+      initialValue = ItemsUiState.Loading,
+    )
 
-    fun setStock(itemId: String, isInStock: Boolean) {
-        viewModelScope.launch {
-            setItemStock(itemId, isInStock)
-        }
-    }
+  fun setOutOfStockOnly(outOfStockOnly: Boolean) {
+    savedStateHandle[OUT_OF_STOCK_ONLY_KEY] = outOfStockOnly
+  }
 
-    internal companion object {
-        const val OUT_OF_STOCK_ONLY_KEY = "outOfStockOnly"
+  fun setStock(itemId: String, isInStock: Boolean) {
+    viewModelScope.launch {
+      setItemStock(itemId, isInStock)
     }
+  }
+
+  internal companion object {
+    const val OUT_OF_STOCK_ONLY_KEY = "outOfStockOnly"
+  }
 }

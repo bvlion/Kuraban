@@ -36,154 +36,154 @@ import net.ambitious.android.kuraban.core.ui.theme.KurabanTheme
 
 @Composable
 internal fun ItemsRoute(viewModel: ItemsViewModel = hiltViewModel()) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    ItemsScreen(
-        uiState = uiState,
-        onOutOfStockOnlyChange = viewModel::setOutOfStockOnly,
-        onStockChange = viewModel::setStock,
-    )
+  val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+  ItemsScreen(
+    uiState = uiState,
+    onOutOfStockOnlyChange = viewModel::setOutOfStockOnly,
+    onStockChange = viewModel::setStock,
+  )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ItemsScreen(
-    uiState: ItemsUiState,
-    onOutOfStockOnlyChange: (Boolean) -> Unit,
-    onStockChange: (itemId: String, isInStock: Boolean) -> Unit,
-    modifier: Modifier = Modifier,
+  uiState: ItemsUiState,
+  onOutOfStockOnlyChange: (Boolean) -> Unit,
+  onStockChange: (itemId: String, isInStock: Boolean) -> Unit,
+  modifier: Modifier = Modifier,
 ) {
-    Scaffold(
-        modifier = modifier,
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.items_title)) }) },
-    ) { innerPadding ->
-        when (uiState) {
-            ItemsUiState.Loading -> CenteredBox(Modifier.padding(innerPadding)) {
-                CircularProgressIndicator()
-            }
-            is ItemsUiState.Success -> ItemsContent(
-                uiState = uiState,
-                contentPadding = innerPadding,
-                onOutOfStockOnlyChange = onOutOfStockOnlyChange,
-                onStockChange = onStockChange,
-            )
-        }
+  Scaffold(
+    modifier = modifier,
+    topBar = { TopAppBar(title = { Text(stringResource(R.string.items_title)) }) },
+  ) { innerPadding ->
+    when (uiState) {
+      ItemsUiState.Loading -> CenteredBox(Modifier.padding(innerPadding)) {
+        CircularProgressIndicator()
+      }
+      is ItemsUiState.Success -> ItemsContent(
+        uiState = uiState,
+        contentPadding = innerPadding,
+        onOutOfStockOnlyChange = onOutOfStockOnlyChange,
+        onStockChange = onStockChange,
+      )
     }
+  }
 }
 
 @Composable
 private fun ItemsContent(
-    uiState: ItemsUiState.Success,
-    contentPadding: PaddingValues,
-    onOutOfStockOnlyChange: (Boolean) -> Unit,
-    onStockChange: (itemId: String, isInStock: Boolean) -> Unit,
+  uiState: ItemsUiState.Success,
+  contentPadding: PaddingValues,
+  onOutOfStockOnlyChange: (Boolean) -> Unit,
+  onStockChange: (itemId: String, isInStock: Boolean) -> Unit,
 ) {
-    val layoutDirection = LocalLayoutDirection.current
-    // 下側の余白は一覧の contentPadding に渡し、ナビゲーションバーの裏までスクロールできるようにする
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(
-                start = contentPadding.calculateStartPadding(layoutDirection),
-                top = contentPadding.calculateTopPadding(),
-                end = contentPadding.calculateEndPadding(layoutDirection),
-            ),
-    ) {
-        FilterChip(
-            selected = uiState.outOfStockOnly,
-            onClick = { onOutOfStockOnlyChange(!uiState.outOfStockOnly) },
-            label = { Text(stringResource(R.string.items_filter_out_of_stock)) },
-            modifier = Modifier.padding(horizontal = 16.dp),
+  val layoutDirection = LocalLayoutDirection.current
+  // 下側の余白は一覧の contentPadding に渡し、ナビゲーションバーの裏までスクロールできるようにする
+  Column(
+    modifier = Modifier
+      .fillMaxSize()
+      .padding(
+        start = contentPadding.calculateStartPadding(layoutDirection),
+        top = contentPadding.calculateTopPadding(),
+        end = contentPadding.calculateEndPadding(layoutDirection),
+      ),
+  ) {
+    FilterChip(
+      selected = uiState.outOfStockOnly,
+      onClick = { onOutOfStockOnlyChange(!uiState.outOfStockOnly) },
+      label = { Text(stringResource(R.string.items_filter_out_of_stock)) },
+      modifier = Modifier.padding(horizontal = 16.dp),
+    )
+    if (uiState.items.isEmpty()) {
+      CenteredBox {
+        Text(
+          stringResource(
+            if (uiState.outOfStockOnly) {
+              R.string.items_empty_out_of_stock
+            } else {
+              R.string.items_empty
+            },
+          ),
         )
-        if (uiState.items.isEmpty()) {
-            CenteredBox {
-                Text(
-                    stringResource(
-                        if (uiState.outOfStockOnly) {
-                            R.string.items_empty_out_of_stock
-                        } else {
-                            R.string.items_empty
-                        },
-                    ),
-                )
-            }
-        } else {
-            // 絞り込みを切り替えたら先頭から表示する。
-            // 状態を引き継ぐと key で表示位置が保たれ、解除で増えた商品が画面の上に隠れる
-            key(uiState.outOfStockOnly) {
-                LazyColumn(
-                    state = rememberLazyListState(),
-                    contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding()),
-                ) {
-                    items(uiState.items, key = Item::id) { item ->
-                        ItemRow(
-                            item = item,
-                            onStockChange = { isInStock -> onStockChange(item.id, isInStock) },
-                        )
-                    }
-                }
-            }
+      }
+    } else {
+      // 絞り込みを切り替えたら先頭から表示する。
+      // 状態を引き継ぐと key で表示位置が保たれ、解除で増えた商品が画面の上に隠れる
+      key(uiState.outOfStockOnly) {
+        LazyColumn(
+          state = rememberLazyListState(),
+          contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding()),
+        ) {
+          items(uiState.items, key = Item::id) { item ->
+            ItemRow(
+              item = item,
+              onStockChange = { isInStock -> onStockChange(item.id, isInStock) },
+            )
+          }
         }
+      }
     }
+  }
 }
 
 @Composable
 private fun ItemRow(
-    item: Item,
-    onStockChange: (Boolean) -> Unit,
+  item: Item,
+  onStockChange: (Boolean) -> Unit,
 ) {
-    ListItem(
-        supportingContent = { Text(item.purchasePlace) },
-        trailingContent = {
-            StockSelector(isInStock = item.isInStock, onStockChange = onStockChange)
-        },
-    ) {
-        Text(item.name)
-    }
+  ListItem(
+    supportingContent = { Text(item.purchasePlace) },
+    trailingContent = {
+      StockSelector(isInStock = item.isInStock, onStockChange = onStockChange)
+    },
+  ) {
+    Text(item.name)
+  }
 }
 
 @Composable
 private fun StockSelector(
-    isInStock: Boolean,
-    onStockChange: (Boolean) -> Unit,
+  isInStock: Boolean,
+  onStockChange: (Boolean) -> Unit,
 ) {
-    val options = listOf(true to R.string.items_in_stock, false to R.string.items_out_of_stock)
-    SingleChoiceSegmentedButtonRow {
-        options.forEachIndexed { index, (value, labelRes) ->
-            SegmentedButton(
-                selected = isInStock == value,
-                onClick = { onStockChange(value) },
-                shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
-            ) {
-                Text(stringResource(labelRes))
-            }
-        }
+  val options = listOf(true to R.string.items_in_stock, false to R.string.items_out_of_stock)
+  SingleChoiceSegmentedButtonRow {
+    options.forEachIndexed { index, (value, labelRes) ->
+      SegmentedButton(
+        selected = isInStock == value,
+        onClick = { onStockChange(value) },
+        shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
+      ) {
+        Text(stringResource(labelRes))
+      }
     }
+  }
 }
 
 @Composable
 private fun CenteredBox(
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
+  modifier: Modifier = Modifier,
+  content: @Composable () -> Unit,
 ) {
-    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        content()
-    }
+  Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    content()
+  }
 }
 
 @Preview
 @Composable
 private fun ItemsScreenPreview() {
-    KurabanTheme {
-        ItemsScreen(
-            uiState = ItemsUiState.Success(
-                items = listOf(
-                    Item(id = "1", name = "牛乳", purchasePlace = "スーパー", isInStock = true),
-                    Item(id = "2", name = "単3電池", purchasePlace = "ホームセンター", isInStock = false),
-                ),
-                outOfStockOnly = false,
-            ),
-            onOutOfStockOnlyChange = {},
-            onStockChange = { _, _ -> },
-        )
-    }
+  KurabanTheme {
+    ItemsScreen(
+      uiState = ItemsUiState.Success(
+        items = listOf(
+          Item(id = "1", name = "牛乳", purchasePlace = "スーパー", isInStock = true),
+          Item(id = "2", name = "単3電池", purchasePlace = "ホームセンター", isInStock = false),
+        ),
+        outOfStockOnly = false,
+      ),
+      onOutOfStockOnlyChange = {},
+      onStockChange = { _, _ -> },
+    )
+  }
 }

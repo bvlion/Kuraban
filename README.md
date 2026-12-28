@@ -17,31 +17,31 @@
 
 ```mermaid
 graph TD
-    app[":app<br>DIの組み立てとナビゲーション"]
-    items[":feature:items<br>画面とViewModel"]
-    ui[":core:ui<br>テーマ"]
-    domain[":core:domain<br>モデル・UseCase・Repository interface<br>純粋なKotlin"]
-    data[":core:data<br>Repositoryの実装"]
+  app[":app<br>DIの組み立てとナビゲーション"]
+  items[":feature:items<br>画面とViewModel"]
+  ui[":core:ui<br>テーマ"]
+  domain[":core:domain<br>モデル・UseCase・Repository interface<br>純粋なKotlin"]
+  data[":core:data<br>Repositoryの実装"]
 
-    app --> items
-    app --> data
-    app --> domain
-    app --> ui
-    items --> domain
-    items --> ui
-    data --> domain
+  app --> items
+  app --> data
+  app --> domain
+  app --> ui
+  items --> domain
+  items --> ui
+  data --> domain
 ```
 
 画面のデータは次のように流れます。
 
 ```mermaid
 graph LR
-    Screen -- 操作 --> ViewModel
-    ViewModel -- 呼び出し --> UseCase
-    UseCase -- interface --> Repository
-    Repository -. Flow .-> UseCase
-    UseCase -. Flow .-> ViewModel
-    ViewModel -. UiState .-> Screen
+  Screen -- 操作 --> ViewModel
+  ViewModel -- 呼び出し --> UseCase
+  UseCase -- interface --> Repository
+  Repository -. Flow .-> UseCase
+  UseCase -. Flow .-> ViewModel
+  ViewModel -. UiState .-> Screen
 ```
 
 ## 技術選定の理由

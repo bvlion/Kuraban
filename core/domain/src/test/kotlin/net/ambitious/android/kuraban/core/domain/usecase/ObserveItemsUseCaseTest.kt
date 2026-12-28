@@ -11,31 +11,31 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class ObserveItemsUseCaseTest {
-    private val inStock = Item(id = "1", name = "牛乳", purchasePlace = "スーパー", isInStock = true)
-    private val outOfStock = Item(id = "2", name = "電池", purchasePlace = "ホームセンター", isInStock = false)
+  private val inStock = Item(id = "1", name = "牛乳", purchasePlace = "スーパー", isInStock = true)
+  private val outOfStock = Item(id = "2", name = "電池", purchasePlace = "ホームセンター", isInStock = false)
 
-    private val repository = FakeItemRepository(listOf(inStock, outOfStock))
-    private val observeItems = ObserveItemsUseCase(repository)
+  private val repository = FakeItemRepository(listOf(inStock, outOfStock))
+  private val observeItems = ObserveItemsUseCase(repository)
 
-    @Test
-    fun returnsAllItemsInRepositoryOrderWhenNotFiltered() = runTest {
-        assertEquals(listOf(inStock, outOfStock), observeItems(outOfStockOnly = false).first())
+  @Test
+  fun returnsAllItemsInRepositoryOrderWhenNotFiltered() = runTest {
+    assertEquals(listOf(inStock, outOfStock), observeItems(outOfStockOnly = false).first())
+  }
+
+  @Test
+  fun returnsOnlyOutOfStockItemsWhenFiltered() = runTest {
+    assertEquals(listOf(outOfStock), observeItems(outOfStockOnly = true).first())
+  }
+
+  @Test
+  fun emitsAgainWhenStockChanges() = runTest {
+    val emissions = mutableListOf<List<Item>>()
+    backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+      observeItems(outOfStockOnly = true).toList(emissions)
     }
 
-    @Test
-    fun returnsOnlyOutOfStockItemsWhenFiltered() = runTest {
-        assertEquals(listOf(outOfStock), observeItems(outOfStockOnly = true).first())
-    }
+    repository.setItemStock(outOfStock.id, isInStock = true)
 
-    @Test
-    fun emitsAgainWhenStockChanges() = runTest {
-        val emissions = mutableListOf<List<Item>>()
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-            observeItems(outOfStockOnly = true).toList(emissions)
-        }
-
-        repository.setItemStock(outOfStock.id, isInStock = true)
-
-        assertEquals(listOf(listOf(outOfStock), emptyList()), emissions)
-    }
+    assertEquals(listOf(listOf(outOfStock), emptyList()), emissions)
+  }
 }

@@ -9,5 +9,5 @@ import net.ambitious.android.kuraban.feature.items.ItemsRoute
 data object ItemsDestination
 
 fun NavGraphBuilder.itemsScreen() {
-    composable<ItemsDestination> { ItemsRoute() }
+  composable<ItemsDestination> { ItemsRoute() }
 }

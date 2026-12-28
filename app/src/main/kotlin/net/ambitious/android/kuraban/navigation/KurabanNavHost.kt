@@ -8,10 +8,10 @@ import net.ambitious.android.kuraban.feature.items.navigation.itemsScreen
 
 @Composable
 fun KurabanNavHost() {
-    NavHost(
-        navController = rememberNavController(),
-        startDestination = ItemsDestination,
-    ) {
-        itemsScreen()
-    }
+  NavHost(
+    navController = rememberNavController(),
+    startDestination = ItemsDestination,
+  ) {
+    itemsScreen()
+  }
 }

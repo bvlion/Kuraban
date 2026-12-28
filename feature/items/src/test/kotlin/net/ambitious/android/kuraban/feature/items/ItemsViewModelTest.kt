@@ -17,100 +17,100 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ItemsViewModelTest {
-    @get:Rule
-    val mainDispatcherRule = MainDispatcherRule()
+  @get:Rule
+  val mainDispatcherRule = MainDispatcherRule()
 
-    private val inStock = Item(id = "1", name = "牛乳", purchasePlace = "スーパー", isInStock = true)
-    private val outOfStock = Item(id = "2", name = "電池", purchasePlace = "ホームセンター", isInStock = false)
-    private val repository = FakeItemRepository(listOf(inStock, outOfStock))
+  private val inStock = Item(id = "1", name = "牛乳", purchasePlace = "スーパー", isInStock = true)
+  private val outOfStock = Item(id = "2", name = "電池", purchasePlace = "ホームセンター", isInStock = false)
+  private val repository = FakeItemRepository(listOf(inStock, outOfStock))
 
-    private fun createViewModel(savedStateHandle: SavedStateHandle = SavedStateHandle()) =
-        ItemsViewModel(
-            savedStateHandle = savedStateHandle,
-            observeItems = ObserveItemsUseCase(repository),
-            setItemStock = SetItemStockUseCase(repository),
-        )
+  private fun createViewModel(savedStateHandle: SavedStateHandle = SavedStateHandle()) =
+    ItemsViewModel(
+      savedStateHandle = savedStateHandle,
+      observeItems = ObserveItemsUseCase(repository),
+      setItemStock = SetItemStockUseCase(repository),
+    )
 
-    private fun TestScope.collectUiState(viewModel: ItemsViewModel) {
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-            viewModel.uiState.collect()
-        }
+  private fun TestScope.collectUiState(viewModel: ItemsViewModel) {
+    backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+      viewModel.uiState.collect()
     }
+  }
 
-    @Test
-    fun uiStateIsLoadingBeforeCollection() = runTest {
-        assertEquals(ItemsUiState.Loading, createViewModel().uiState.value)
-    }
+  @Test
+  fun uiStateIsLoadingBeforeCollection() = runTest {
+    assertEquals(ItemsUiState.Loading, createViewModel().uiState.value)
+  }
 
-    @Test
-    fun showsAllItemsByDefault() = runTest {
-        val viewModel = createViewModel()
-        collectUiState(viewModel)
+  @Test
+  fun showsAllItemsByDefault() = runTest {
+    val viewModel = createViewModel()
+    collectUiState(viewModel)
 
-        assertEquals(
-            ItemsUiState.Success(items = listOf(inStock, outOfStock), outOfStockOnly = false),
-            viewModel.uiState.value,
-        )
-    }
+    assertEquals(
+      ItemsUiState.Success(items = listOf(inStock, outOfStock), outOfStockOnly = false),
+      viewModel.uiState.value,
+    )
+  }
 
-    @Test
-    fun filterCanBeTurnedOnAndOff() = runTest {
-        val viewModel = createViewModel()
-        collectUiState(viewModel)
+  @Test
+  fun filterCanBeTurnedOnAndOff() = runTest {
+    val viewModel = createViewModel()
+    collectUiState(viewModel)
 
-        viewModel.setOutOfStockOnly(true)
-        assertEquals(
-            ItemsUiState.Success(items = listOf(outOfStock), outOfStockOnly = true),
-            viewModel.uiState.value,
-        )
+    viewModel.setOutOfStockOnly(true)
+    assertEquals(
+      ItemsUiState.Success(items = listOf(outOfStock), outOfStockOnly = true),
+      viewModel.uiState.value,
+    )
 
-        viewModel.setOutOfStockOnly(false)
-        assertEquals(
-            ItemsUiState.Success(items = listOf(inStock, outOfStock), outOfStockOnly = false),
-            viewModel.uiState.value,
-        )
-    }
+    viewModel.setOutOfStockOnly(false)
+    assertEquals(
+      ItemsUiState.Success(items = listOf(inStock, outOfStock), outOfStockOnly = false),
+      viewModel.uiState.value,
+    )
+  }
 
-    @Test
-    fun setStockUpdatesTheItem() = runTest {
-        val viewModel = createViewModel()
-        collectUiState(viewModel)
+  @Test
+  fun setStockUpdatesTheItem() = runTest {
+    val viewModel = createViewModel()
+    collectUiState(viewModel)
 
-        viewModel.setStock(inStock.id, isInStock = false)
+    viewModel.setStock(inStock.id, isInStock = false)
 
-        assertEquals(
-            ItemsUiState.Success(
-                items = listOf(inStock.copy(isInStock = false), outOfStock),
-                outOfStockOnly = false,
-            ),
-            viewModel.uiState.value,
-        )
-    }
+    assertEquals(
+      ItemsUiState.Success(
+        items = listOf(inStock.copy(isInStock = false), outOfStock),
+        outOfStockOnly = false,
+      ),
+      viewModel.uiState.value,
+    )
+  }
 
-    @Test
-    fun itemLeavesTheFilteredListWhenBackInStock() = runTest {
-        val viewModel = createViewModel()
-        collectUiState(viewModel)
-        viewModel.setOutOfStockOnly(true)
+  @Test
+  fun itemLeavesTheFilteredListWhenBackInStock() = runTest {
+    val viewModel = createViewModel()
+    collectUiState(viewModel)
+    viewModel.setOutOfStockOnly(true)
 
-        viewModel.setStock(outOfStock.id, isInStock = true)
+    viewModel.setStock(outOfStock.id, isInStock = true)
 
-        assertEquals(
-            ItemsUiState.Success(items = emptyList(), outOfStockOnly = true),
-            viewModel.uiState.value,
-        )
-    }
+    assertEquals(
+      ItemsUiState.Success(items = emptyList(), outOfStockOnly = true),
+      viewModel.uiState.value,
+    )
+  }
 
-    @Test
-    fun restoresFilterFromSavedState() = runTest {
-        val viewModel = createViewModel(
-            SavedStateHandle(mapOf(ItemsViewModel.OUT_OF_STOCK_ONLY_KEY to true)),
-        )
-        collectUiState(viewModel)
+  @Test
+  fun restoresFilterFromSavedState() = runTest {
+    val viewModel = createViewModel(
+      SavedStateHandle(mapOf(ItemsViewModel.OUT_OF_STOCK_ONLY_KEY to true)),
+    )
+    collectUiState(viewModel)
 
-        assertEquals(
-            ItemsUiState.Success(items = listOf(outOfStock), outOfStockOnly = true),
-            viewModel.uiState.value,
-        )
-    }
+    assertEquals(
+      ItemsUiState.Success(items = listOf(outOfStock), outOfStockOnly = true),
+      viewModel.uiState.value,
+    )
+  }
 }
