@@ -65,7 +65,7 @@ graph LR
 
 必要な環境は次のとおりです。
 
-- JDK 17以上
+- JDK 25（`gradle/gradle-daemon-jvm.properties` で指定）
 - Android SDK Platform 37.2（対応端末はAndroid 12以上）
 
 ```sh
