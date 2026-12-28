@@ -1,5 +1,6 @@
 package net.ambitious.android.kuraban.core.domain.usecase
 
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
@@ -10,6 +11,7 @@ import net.ambitious.android.kuraban.core.domain.repository.FakeItemRepository
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class ObserveItemsUseCaseTest {
   private val inStock = Item(id = "1", name = "牛乳", purchasePlace = "スーパー", isInStock = true)
   private val outOfStock = Item(id = "2", name = "電池", purchasePlace = "ホームセンター", isInStock = false)
