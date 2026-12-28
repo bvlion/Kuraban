@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -21,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -105,14 +107,19 @@ private fun ItemsContent(
                 )
             }
         } else {
-            LazyColumn(
-                contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding()),
-            ) {
-                items(uiState.items, key = Item::id) { item ->
-                    ItemRow(
-                        item = item,
-                        onStockChange = { isInStock -> onStockChange(item.id, isInStock) },
-                    )
+            // 絞り込みを切り替えたら先頭から表示する。
+            // 状態を引き継ぐと key で表示位置が保たれ、解除で増えた商品が画面の上に隠れる
+            key(uiState.outOfStockOnly) {
+                LazyColumn(
+                    state = rememberLazyListState(),
+                    contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding()),
+                ) {
+                    items(uiState.items, key = Item::id) { item ->
+                        ItemRow(
+                            item = item,
+                            onStockChange = { isInStock -> onStockChange(item.id, isInStock) },
+                        )
+                    }
                 }
             }
         }
