@@ -1,3 +1,74 @@
 # Kuraban
 
-家の在庫を管理するAndroidアプリ。
+家の在庫を「ある・ない」で管理するAndroidアプリです。数量は数えません。
+切らしたものと買う場所がひと目で分かることを目指しています。
+
+## 現在できること
+
+- 商品の一覧表示（商品名・購入場所・ストックの有無）
+- 「あり」「なし」の切り替え
+- 「なし」の商品だけに絞り込み
+
+データはメモリ上の仮実装です。アプリのプロセスが終了すると初期値に戻ります。
+
+## アーキテクチャ
+
+矢印はモジュールの依存の向きを表します。
+
+```mermaid
+graph TD
+    app[":app<br>DIの組み立てとナビゲーション"]
+    items[":feature:items<br>画面とViewModel"]
+    ui[":core:ui<br>テーマ"]
+    domain[":core:domain<br>モデル・UseCase・Repository interface<br>純粋なKotlin"]
+    data[":core:data<br>Repositoryの実装"]
+
+    app --> items
+    app --> data
+    app --> domain
+    app --> ui
+    items --> domain
+    items --> ui
+    data --> domain
+```
+
+画面のデータは次のように流れます。
+
+```mermaid
+graph LR
+    Screen -- 操作 --> ViewModel
+    ViewModel -- 呼び出し --> UseCase
+    UseCase -- interface --> Repository
+    Repository -. Flow .-> UseCase
+    UseCase -. Flow .-> ViewModel
+    ViewModel -. UiState .-> Screen
+```
+
+## 技術選定の理由
+
+| 選んだもの | 理由 |
+| --- | --- |
+| KotlinとJetpack Compose | Android公式の推奨構成。状態から画面を組み立てられる |
+| 1 ActivityとNavigation Compose | 画面遷移を型付きの定義にまとめられる |
+| Hilt | 依存関係の不足をビルド時に検出できる |
+| マルチモジュール | 依存の向きをGradleで強制できる |
+| `feature → domain ← data` | データの保存先を差し替えても画面に影響しない |
+| UseCaseの層 | 絞り込みなどのロジックをViewModelと切り離してテストできる |
+| `sealed interface` のUiStateと `StateFlow` | 画面の状態が1か所に集まる。分岐の漏れはコンパイラが検出する |
+| RouteとScreenの分離 | ScreenはViewModelに依存しないためプレビューしやすい |
+
+状態管理は [Now in Android](https://github.com/android/nowinandroid) を参考にしました。
+一方でViewModelはRepositoryを直接呼ばず、必ずUseCaseを経由させています。
+
+## ビルドとテスト
+
+必要な環境は次のとおりです。
+
+- JDK 17以上
+- Android SDK Platform 37.2（対応端末はAndroid 8.0以上）
+
+```sh
+./gradlew test lintDebug assembleDebug
+```
+
+利用しているライブラリとバージョンは [`gradle/libs.versions.toml`](gradle/libs.versions.toml) にまとめています。

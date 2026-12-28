@@ -1,0 +1,33 @@
+# Kuraban
+
+家の在庫を管理するAndroidアプリ。公開リポジトリ。
+
+## モジュールと依存
+
+- モジュールは `app` / `feature:items` / `core:domain` / `core:data` / `core:ui`
+- 依存の向きは `feature → domain ← data`。featureは `core:data` を参照しない
+- `core:domain` は純粋なKotlin。Androidへの依存を入れない
+- `app` だけはDIのために各モジュールを参照してよい
+- feature同士は依存させない。画面遷移は `app` で組み立てる
+
+## 設計ルール
+
+- 呼び出しは ViewModel → UseCase → Repository interface。ViewModelからRepositoryを直接呼ばない
+- Repositoryのinterfaceは `core:domain` に置く。実装は `core:data` で `internal` にしてHiltでbindする
+- 画面の状態は `sealed interface` のUiState。`StateFlow` で公開して `collectAsStateWithLifecycle` で受ける
+- RouteはViewModelを扱う。Screenは状態とコールバックだけを受け取る
+- 1 ActivityとNavigation Compose。遷移先は `@Serializable` の型で定義する
+- 状態管理は Now in Android を参考にする（Repositoryの直接呼び出しは除く）
+- ライブラリは公式情報で確認した最新の安定版。バージョンは `gradle/libs.versions.toml` に書く
+- 仕様の判断が必要な場合は勝手に決めず確認する
+
+## テストと検証
+
+- UseCaseとViewModelにはテストを書く。Fakeは `core:domain` のtestFixturesを使う
+- PRの前に `./gradlew test lintDebug assembleDebug` を通す
+
+## 公開リポジトリの注意
+
+- 個人や家庭の事情が分かる内容をコード・サンプルデータ・文書・PRに書かない
+- サンプルデータは一般的な品名と店の種類にする
+- `google-services.json`・署名鍵・APIキーはコミットしない
