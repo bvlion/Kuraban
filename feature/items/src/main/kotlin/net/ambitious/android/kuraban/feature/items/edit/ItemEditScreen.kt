@@ -115,11 +115,13 @@ private fun ColumnScope.ItemEditForm(
     canSubmit = canSave,
     onSubmitClick = submit,
     onCancelClick = onCancelClick,
-  )
-  ItemDeleteButton(
-    itemName = uiState.originalItem.name,
-    enabled = isEditing,
-    onDelete = onDelete,
+    leadingButton = {
+      ItemDeleteButton(
+        itemName = uiState.originalItem.name,
+        enabled = isEditing,
+        onDelete = onDelete,
+      )
+    },
   )
 }
 
