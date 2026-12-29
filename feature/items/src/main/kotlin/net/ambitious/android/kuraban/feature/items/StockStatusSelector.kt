@@ -9,11 +9,11 @@ import net.ambitious.android.kuraban.core.domain.model.StockStatus
 /**
  * 商品1件の「あり」「なし」を選ぶボタン。
  *
- * @param spokenSubject 読み上げで「あり」「なし」の前に付ける言葉。何のボタンかを伝える。
+ * @param contentDescriptionPrefix 読み上げで「あり」「なし」の前に付ける言葉。何のボタンかを伝える。
  */
 @Composable
 internal fun StockStatusSelector(
-  spokenSubject: String,
+  contentDescriptionPrefix: String,
   selectedStatus: StockStatus,
   onStatusSelect: (StockStatus) -> Unit,
 ) {
@@ -26,7 +26,7 @@ internal fun StockStatusSelector(
     optionContentDescription = { status ->
       stringResource(
         R.string.items_stock_status_content_description,
-        spokenSubject,
+        contentDescriptionPrefix,
         stockStatusLabel(status),
       )
     },

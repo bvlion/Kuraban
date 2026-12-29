@@ -25,8 +25,8 @@ class ItemRegistrationViewModelTest {
   private val addedItem =
     Item(id = "added-1", name = "牛乳", purchasePlace = "スーパー", stockStatus = StockStatus.OUT_OF_STOCK)
 
-  private fun registerMilk() {
-    viewModel.register(name = "牛乳", purchasePlace = "スーパー", stockStatus = StockStatus.OUT_OF_STOCK)
+  private fun addMilk() {
+    viewModel.addItem(name = "牛乳", purchasePlace = "スーパー", stockStatus = StockStatus.OUT_OF_STOCK)
   }
 
   @Test
@@ -36,7 +36,7 @@ class ItemRegistrationViewModelTest {
 
   @Test
   fun becomesRegisteredAfterTheItemIsAdded() = runTest {
-    registerMilk()
+    addMilk()
     assertEquals(ItemRegistrationUiState.Registering, viewModel.uiState.value)
 
     advanceUntilIdle()
@@ -46,11 +46,11 @@ class ItemRegistrationViewModelTest {
   }
 
   @Test
-  fun registersOnlyOnceWhenRequestedRepeatedly() = runTest {
-    registerMilk()
-    registerMilk()
+  fun addsOnlyOnceWhenRequestedRepeatedly() = runTest {
+    addMilk()
+    addMilk()
     advanceUntilIdle()
-    registerMilk()
+    addMilk()
     advanceUntilIdle()
 
     assertEquals(listOf(addedItem), repository.allItems.first())

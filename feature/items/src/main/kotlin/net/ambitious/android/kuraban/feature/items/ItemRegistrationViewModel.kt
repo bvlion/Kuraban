@@ -20,7 +20,7 @@ class ItemRegistrationViewModel @Inject constructor(
     MutableStateFlow<ItemRegistrationUiState>(ItemRegistrationUiState.Editing)
   val uiState: StateFlow<ItemRegistrationUiState> = mutableUiState.asStateFlow()
 
-  fun register(name: String, purchasePlace: String, stockStatus: StockStatus) {
+  fun addItem(name: String, purchasePlace: String, stockStatus: StockStatus) {
     // ボタンの連打などで、同じ商品が2件登録されないようにする
     if (mutableUiState.value != ItemRegistrationUiState.Editing) return
     mutableUiState.value = ItemRegistrationUiState.Registering

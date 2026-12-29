@@ -23,6 +23,9 @@ import androidx.compose.ui.unit.dp
 import net.ambitious.android.kuraban.core.domain.model.Item
 import net.ambitious.android.kuraban.core.domain.model.StockStatus
 
+// 追加ボタン付きのツールバーの高さ。material3 の FAB の最大サイズに合わせた値で、公開の定数はない
+private val TOOLBAR_WITH_FAB_HEIGHT = 80.dp
+
 @Composable
 internal fun ItemList(
   items: List<Item>,
@@ -49,10 +52,8 @@ internal fun ItemList(
 private fun itemListContentPadding(): PaddingValues {
   val safeDrawingPadding = WindowInsets.safeDrawing.asPaddingValues()
   val layoutDirection = LocalLayoutDirection.current
-  // ツールバーの高さに、上の余白（末尾の行との間）と下の余白（ItemsScreen が浮かせる高さ）を足す。
-  // 追加ボタン付きのツールバーは、折りたたむと 80dp になるボタンに合わせて 80dp の高さを取る。
-  // 80dp は material3 の実装の値で、公開された定数はない
-  val toolbarSpace = 80.dp + FloatingToolbarDefaults.ScreenOffset * 2
+  // ツールバーの高さに、末尾の行との余白と、ツールバーを浮かせる余白を足す
+  val toolbarSpace = TOOLBAR_WITH_FAB_HEIGHT + FloatingToolbarDefaults.ScreenOffset * 2
   return PaddingValues(
     start = safeDrawingPadding.calculateStartPadding(layoutDirection) + 16.dp,
     top = safeDrawingPadding.calculateTopPadding() + 16.dp,
@@ -74,7 +75,7 @@ private fun ItemRow(
     trailingContent = {
       StockStatusSelector(
         // 読み上げで行のボタンだけをたどっても、どの商品のものか分かるようにする
-        spokenSubject = item.name,
+        contentDescriptionPrefix = item.name,
         selectedStatus = item.stockStatus,
         onStatusSelect = onStockStatusSelect,
       )

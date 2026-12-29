@@ -52,11 +52,11 @@ internal fun ItemRegistrationRoute(
   val lifecycleOwner = LocalLifecycleOwner.current
   ItemRegistrationScreen(
     uiState = uiState,
-    onRegisterClick = { name, purchasePlace, stockStatus ->
+    onRegister = { name, purchasePlace, stockStatus ->
       // 閉じ始めても遷移が終わるまではボタンを押せる。
       // キャンセルや戻るの後に登録されないように、表示中だけ受け付ける
       if (lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
-        viewModel.register(name, purchasePlace, stockStatus)
+        viewModel.addItem(name, purchasePlace, stockStatus)
       }
     },
     onCancelClick = onClose,
@@ -66,7 +66,7 @@ internal fun ItemRegistrationRoute(
 @Composable
 internal fun ItemRegistrationScreen(
   uiState: ItemRegistrationUiState,
-  onRegisterClick: (name: String, purchasePlace: String, stockStatus: StockStatus) -> Unit,
+  onRegister: (name: String, purchasePlace: String, stockStatus: StockStatus) -> Unit,
   onCancelClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -78,9 +78,9 @@ internal fun ItemRegistrationScreen(
 
   val canRegister =
     uiState == ItemRegistrationUiState.Editing && isValidItemName(nameState.text.toString())
-  val register = {
+  val submit = {
     if (canRegister) {
-      onRegisterClick(
+      onRegister(
         nameState.text.toString(),
         purchasePlaceState.text.toString(),
         selectedStockStatus,
@@ -105,7 +105,7 @@ internal fun ItemRegistrationScreen(
       ItemTextFields(
         nameState = nameState,
         purchasePlaceState = purchasePlaceState,
-        onInputDone = register,
+        onInputDone = submit,
       )
       StockStatusField(
         selectedStatus = selectedStockStatus,
@@ -113,7 +113,7 @@ internal fun ItemRegistrationScreen(
       )
       RegistrationButtons(
         canRegister = canRegister,
-        onRegisterClick = register,
+        onRegister = submit,
         onCancelClick = onCancelClick,
       )
     }
@@ -130,7 +130,7 @@ private fun StockStatusField(
     shapes = ListItemDefaults.segmentedShapes(index = 0, count = 1),
     trailingContent = {
       StockStatusSelector(
-        spokenSubject = label,
+        contentDescriptionPrefix = label,
         selectedStatus = selectedStatus,
         onStatusSelect = onStatusSelect,
       )
@@ -145,7 +145,7 @@ private fun StockStatusField(
 @Composable
 private fun RegistrationButtons(
   canRegister: Boolean,
-  onRegisterClick: () -> Unit,
+  onRegister: () -> Unit,
   onCancelClick: () -> Unit,
 ) {
   Row(
@@ -155,7 +155,7 @@ private fun RegistrationButtons(
     TextButton(onClick = onCancelClick, shapes = ButtonDefaults.shapes()) {
       Text(stringResource(R.string.item_registration_cancel))
     }
-    Button(onClick = onRegisterClick, shapes = ButtonDefaults.shapes(), enabled = canRegister) {
+    Button(onClick = onRegister, shapes = ButtonDefaults.shapes(), enabled = canRegister) {
       Text(stringResource(R.string.item_registration_register))
     }
   }
@@ -167,7 +167,7 @@ private fun ItemRegistrationScreenPreview() {
   KurabanTheme {
     ItemRegistrationScreen(
       uiState = ItemRegistrationUiState.Editing,
-      onRegisterClick = { _, _, _ -> },
+      onRegister = { _, _, _ -> },
       onCancelClick = {},
     )
   }
