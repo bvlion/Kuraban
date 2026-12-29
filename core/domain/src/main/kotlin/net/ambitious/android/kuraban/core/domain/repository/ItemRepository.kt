@@ -11,6 +11,9 @@ interface ItemRepository {
   /** 商品を一覧の末尾に追加する。id は実装が割り当てる。 */
   suspend fun addItem(name: String, purchasePlace: String?, stockStatus: StockStatus)
 
+  /** 指定した商品の商品名と購入場所を書き換える。該当する商品がなければ何もしない。 */
+  suspend fun updateItem(itemId: String, name: String, purchasePlace: String?)
+
   /** 指定した商品のストックの有無を書き換える。該当する商品がなければ何もしない。 */
   suspend fun setStockStatus(itemId: String, status: StockStatus)
 }

@@ -19,6 +19,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import net.ambitious.android.kuraban.core.domain.model.Item
 import net.ambitious.android.kuraban.core.domain.model.StockStatus
@@ -30,6 +33,7 @@ private val TOOLBAR_WITH_FAB_HEIGHT = 80.dp
 internal fun ItemList(
   items: List<Item>,
   onStockStatusSelect: (itemId: String, status: StockStatus) -> Unit,
+  onItemClick: (itemId: String) -> Unit,
 ) {
   LazyColumn(
     modifier = Modifier.fillMaxSize(),
@@ -42,6 +46,7 @@ internal fun ItemList(
         // 行の位置に応じて角の丸みを変え、一覧全体をひとまとまりに見せる
         shapes = ListItemDefaults.segmentedShapes(index = index, count = items.size),
         onStockStatusSelect = { status -> onStockStatusSelect(item.id, status) },
+        onRowClick = { onItemClick(item.id) },
       )
     }
   }
@@ -67,9 +72,14 @@ private fun ItemRow(
   item: Item,
   shapes: ListItemShapes,
   onStockStatusSelect: (StockStatus) -> Unit,
+  onRowClick: () -> Unit,
 ) {
+  val rowClickLabel = stringResource(R.string.items_edit_item)
   SegmentedListItem(
+    onClick = onRowClick,
     shapes = shapes,
+    // action を null にすると、行を押す操作はそのままで読み上げの説明だけが付く
+    modifier = Modifier.semantics { onClick(label = rowClickLabel, action = null) },
     // 購入場所を決めていない商品は、空の行を残さず商品名だけにする
     supportingContent = item.purchasePlace?.let { purchasePlace -> { Text(purchasePlace) } },
     trailingContent = {

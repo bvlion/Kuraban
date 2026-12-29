@@ -35,6 +35,7 @@ import net.ambitious.android.kuraban.core.ui.theme.KurabanTheme
 @Composable
 internal fun ItemsRoute(
   onAddItemClick: () -> Unit,
+  onItemClick: (itemId: String) -> Unit,
   viewModel: ItemsViewModel = hiltViewModel(),
 ) {
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -42,6 +43,7 @@ internal fun ItemsRoute(
     uiState = uiState,
     onFilterSelect = viewModel::selectFilter,
     onStockStatusSelect = viewModel::setStockStatus,
+    onItemClick = onItemClick,
     onAddItemClick = onAddItemClick,
   )
 }
@@ -52,6 +54,7 @@ internal fun ItemsScreen(
   uiState: ItemsUiState,
   onFilterSelect: (StockFilter) -> Unit,
   onStockStatusSelect: (itemId: String, status: StockStatus) -> Unit,
+  onItemClick: (itemId: String) -> Unit,
   onAddItemClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -70,6 +73,7 @@ internal fun ItemsScreen(
         uiState = uiState,
         onFilterSelect = onFilterSelect,
         onStockStatusSelect = onStockStatusSelect,
+        onItemClick = onItemClick,
         onAddItemClick = onAddItemClick,
       )
     }
@@ -81,6 +85,7 @@ private fun ItemsContent(
   uiState: ItemsUiState.Success,
   onFilterSelect: (StockFilter) -> Unit,
   onStockStatusSelect: (itemId: String, status: StockStatus) -> Unit,
+  onItemClick: (itemId: String) -> Unit,
   onAddItemClick: () -> Unit,
 ) {
   Box(modifier = Modifier.fillMaxSize()) {
@@ -93,7 +98,11 @@ private fun ItemsContent(
       // 絞り込みを切り替えたら一覧を作り直して先頭から表示する。
       // 作り直さないと直前に見ていた行の位置が保たれ、解除して増えた行が画面の上に隠れる
       key(uiState.selectedFilter) {
-        ItemList(items = uiState.filteredItems, onStockStatusSelect = onStockStatusSelect)
+        ItemList(
+          items = uiState.filteredItems,
+          onStockStatusSelect = onStockStatusSelect,
+          onItemClick = onItemClick,
+        )
       }
     }
 
@@ -165,6 +174,7 @@ private fun ItemsScreenPreview() {
       ),
       onFilterSelect = {},
       onStockStatusSelect = { _, _ -> },
+      onItemClick = {},
       onAddItemClick = {},
     )
   }

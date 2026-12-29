@@ -46,14 +46,14 @@ internal fun ItemTextFields(
     modifier = Modifier
       .fillMaxWidth()
       .focusRequester(nameFocusRequester),
-    label = { Text(stringResource(R.string.item_registration_name_label)) },
+    label = { Text(stringResource(R.string.item_name_label)) },
     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
     lineLimits = TextFieldLineLimits.SingleLine,
   )
   OutlinedTextField(
     state = purchasePlaceState,
     modifier = Modifier.fillMaxWidth(),
-    label = { Text(stringResource(R.string.item_registration_purchase_place_label)) },
+    label = { Text(stringResource(R.string.item_purchase_place_label)) },
     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
     // 指定すると既定の動作（キーボードを閉じる）が呼ばれなくなるので、ここで呼ぶ
     onKeyboardAction = { performDefaultAction ->
