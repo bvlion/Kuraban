@@ -11,6 +11,19 @@ class FakeItemRepository(initialItems: List<Item> = emptyList()) : ItemRepositor
 
   override val allItems: Flow<List<Item>> = items
 
+  override suspend fun addItem(name: String, purchasePlace: String?, stockStatus: StockStatus) {
+    items.update { currentItems ->
+      // テストで追加後の一覧を組み立てられるように、id は何件目かで決める
+      val addedItem = Item(
+        id = "added-${currentItems.size + 1}",
+        name = name,
+        purchasePlace = purchasePlace,
+        stockStatus = stockStatus,
+      )
+      currentItems + addedItem
+    }
+  }
+
   override suspend fun setStockStatus(itemId: String, status: StockStatus) {
     items.update { currentItems ->
       currentItems.map { item -> if (item.id == itemId) item.copy(stockStatus = status) else item }

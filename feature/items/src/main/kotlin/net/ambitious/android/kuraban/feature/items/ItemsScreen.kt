@@ -33,12 +33,16 @@ import net.ambitious.android.kuraban.core.domain.model.StockStatus
 import net.ambitious.android.kuraban.core.ui.theme.KurabanTheme
 
 @Composable
-internal fun ItemsRoute(viewModel: ItemsViewModel = hiltViewModel()) {
+internal fun ItemsRoute(
+  onAddItemClick: () -> Unit,
+  viewModel: ItemsViewModel = hiltViewModel(),
+) {
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
   ItemsScreen(
     uiState = uiState,
     onFilterSelect = viewModel::selectFilter,
     onStockStatusSelect = viewModel::setStockStatus,
+    onAddItemClick = onAddItemClick,
   )
 }
 
@@ -48,6 +52,7 @@ internal fun ItemsScreen(
   uiState: ItemsUiState,
   onFilterSelect: (StockFilter) -> Unit,
   onStockStatusSelect: (itemId: String, status: StockStatus) -> Unit,
+  onAddItemClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   Surface(
@@ -65,6 +70,7 @@ internal fun ItemsScreen(
         uiState = uiState,
         onFilterSelect = onFilterSelect,
         onStockStatusSelect = onStockStatusSelect,
+        onAddItemClick = onAddItemClick,
       )
     }
   }
@@ -75,6 +81,7 @@ private fun ItemsContent(
   uiState: ItemsUiState.Success,
   onFilterSelect: (StockFilter) -> Unit,
   onStockStatusSelect: (itemId: String, status: StockStatus) -> Unit,
+  onAddItemClick: () -> Unit,
 ) {
   Box(modifier = Modifier.fillMaxSize()) {
     if (uiState.filteredItems.isEmpty()) {
@@ -92,9 +99,10 @@ private fun ItemsContent(
 
     StatusBarBackground(modifier = Modifier.align(Alignment.TopCenter))
 
-    StockFilterToolbar(
+    ItemsToolbar(
       selectedFilter = uiState.selectedFilter,
       onFilterSelect = onFilterSelect,
+      onAddItemClick = onAddItemClick,
       modifier = Modifier
         .align(Alignment.BottomCenter)
         .windowInsetsPadding(
@@ -157,6 +165,7 @@ private fun ItemsScreenPreview() {
       ),
       onFilterSelect = {},
       onStockStatusSelect = { _, _ -> },
+      onAddItemClick = {},
     )
   }
 }
