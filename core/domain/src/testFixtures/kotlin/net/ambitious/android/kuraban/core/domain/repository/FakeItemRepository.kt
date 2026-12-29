@@ -1,5 +1,6 @@
 package net.ambitious.android.kuraban.core.domain.repository
 
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
@@ -9,15 +10,15 @@ import net.ambitious.android.kuraban.core.domain.model.StockStatus
 class FakeItemRepository(initialItems: List<Item> = emptyList()) : ItemRepository {
   private val items = MutableStateFlow(initialItems)
 
-  // 削除の後に追加しても id が重ならないように、件数とは別に数える
-  private var nextItemNumber = initialItems.size + 1
+  // 削除の後や並行して追加しても id が重ならないように、件数とは別に数える
+  private val nextItemNumber = AtomicInteger(initialItems.size + 1)
 
   override val allItems: Flow<List<Item>> = items
 
   override suspend fun addItem(name: String, purchasePlace: String?, stockStatus: StockStatus) {
     // テストで追加後の一覧を組み立てられるように、id は最初の件数からの通し番号にする
     val addedItem = Item(
-      id = "added-${nextItemNumber++}",
+      id = "added-${nextItemNumber.getAndIncrement()}",
       name = name,
       purchasePlace = purchasePlace,
       stockStatus = stockStatus,
