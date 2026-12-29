@@ -72,4 +72,6 @@ graph LR
 ./gradlew test lintDebug assembleDebug
 ```
 
+PRと `main` へのpushでは、GitHub Actionsが同じコマンドを実行します。
+
 利用しているライブラリとバージョンは [`gradle/libs.versions.toml`](gradle/libs.versions.toml) にまとめています。
