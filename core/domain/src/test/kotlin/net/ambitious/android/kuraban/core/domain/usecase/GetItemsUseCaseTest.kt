@@ -14,20 +14,20 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class ObserveFilteredItemsUseCaseTest {
+class GetItemsUseCaseTest {
   private val inStockItem =
     Item(id = "1", name = "牛乳", purchasePlace = "スーパー", stockStatus = StockStatus.IN_STOCK)
   private val outOfStockItem =
     Item(id = "2", name = "電池", purchasePlace = "ホームセンター", stockStatus = StockStatus.OUT_OF_STOCK)
 
   private val repository = FakeItemRepository(listOf(inStockItem, outOfStockItem))
-  private val observeFilteredItems = ObserveFilteredItemsUseCase(repository)
+  private val getItems = GetItemsUseCase(repository)
 
   @Test
   fun allFilterEmitsEveryItemInRepositoryOrder() = runTest {
     assertEquals(
       listOf(inStockItem, outOfStockItem),
-      observeFilteredItems(StockFilter.ALL).first(),
+      getItems(StockFilter.ALL).first(),
     )
   }
 
@@ -35,7 +35,7 @@ class ObserveFilteredItemsUseCaseTest {
   fun outOfStockOnlyFilterEmitsOnlyOutOfStockItems() = runTest {
     assertEquals(
       listOf(outOfStockItem),
-      observeFilteredItems(StockFilter.OUT_OF_STOCK_ONLY).first(),
+      getItems(StockFilter.OUT_OF_STOCK_ONLY).first(),
     )
   }
 
@@ -43,7 +43,7 @@ class ObserveFilteredItemsUseCaseTest {
   fun emitsAgainWhenStockStatusChanges() = runTest {
     val emittedLists = mutableListOf<List<Item>>()
     backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-      observeFilteredItems(StockFilter.OUT_OF_STOCK_ONLY).toList(emittedLists)
+      getItems(StockFilter.OUT_OF_STOCK_ONLY).toList(emittedLists)
     }
 
     repository.setStockStatus(outOfStockItem.id, StockStatus.IN_STOCK)

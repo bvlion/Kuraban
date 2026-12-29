@@ -36,7 +36,10 @@
 
 動いていても、初めて読む人が意図を読み取れないコードは直す。
 
-- 名前だけで役割と中身が分かるようにする。似た処理は違いを名前に出す（全件は `observeAllItems`、絞り込みは `ObserveFilteredItemsUseCase`）
+- 名前だけで役割と中身が分かるようにする。全件と絞り込みのような違いは名前か引数で読めるようにする（全件は `allItems`、絞り込みは `GetItemsUseCase` に `StockFilter` を渡す）
+- 引数なしで購読し続けるデータは、`observe…()` ではなく `val` のプロパティにする（`allItems`）
+- データを取得する UseCase は `Get…UseCase` と名付ける
+- ストックの有無の書き換えは、Repository・UseCase・ViewModel を通して `set` にそろえる（`setStockStatus`、`SetStockStatusUseCase`）
 - 呼び出し側だけで引数の意味が分かるようにする。状態や条件は `Boolean` ではなく enum にする（`StockStatus`、`StockFilter`）
 - ライブラリや Compose の慣習で `Boolean` を渡す引数は、名前付きで呼ぶ
 - `first` / `second` のような位置で名付けない。値か役割で名付ける（テストの変数も同じ）

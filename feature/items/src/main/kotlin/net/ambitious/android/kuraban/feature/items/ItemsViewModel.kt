@@ -14,14 +14,14 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import net.ambitious.android.kuraban.core.domain.model.StockFilter
 import net.ambitious.android.kuraban.core.domain.model.StockStatus
-import net.ambitious.android.kuraban.core.domain.usecase.ObserveFilteredItemsUseCase
-import net.ambitious.android.kuraban.core.domain.usecase.SetItemStockStatusUseCase
+import net.ambitious.android.kuraban.core.domain.usecase.GetItemsUseCase
+import net.ambitious.android.kuraban.core.domain.usecase.SetStockStatusUseCase
 
 @HiltViewModel
 class ItemsViewModel @Inject constructor(
   private val savedStateHandle: SavedStateHandle,
-  observeFilteredItems: ObserveFilteredItemsUseCase,
-  private val setItemStockStatus: SetItemStockStatusUseCase,
+  getItemsUseCase: GetItemsUseCase,
+  private val setStockStatusUseCase: SetStockStatusUseCase,
 ) : ViewModel() {
 
   // SavedStateHandle に置くことで、プロセスが再生成されても選んだ絞り込みが残る
@@ -31,7 +31,7 @@ class ItemsViewModel @Inject constructor(
   @OptIn(ExperimentalCoroutinesApi::class)
   val uiState: StateFlow<ItemsUiState> = selectedFilter
     .flatMapLatest { filter ->
-      observeFilteredItems(filter).map { filteredItems ->
+      getItemsUseCase(filter).map { filteredItems ->
         ItemsUiState.Success(filteredItems = filteredItems, selectedFilter = filter)
       }
     }
@@ -45,9 +45,9 @@ class ItemsViewModel @Inject constructor(
     savedStateHandle[SELECTED_FILTER_KEY] = filter
   }
 
-  fun changeStockStatus(itemId: String, status: StockStatus) {
+  fun setStockStatus(itemId: String, status: StockStatus) {
     viewModelScope.launch {
-      setItemStockStatus(itemId, status)
+      setStockStatusUseCase(itemId, status)
     }
   }
 

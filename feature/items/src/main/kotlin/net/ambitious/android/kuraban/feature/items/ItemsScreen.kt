@@ -38,7 +38,7 @@ internal fun ItemsRoute(viewModel: ItemsViewModel = hiltViewModel()) {
   ItemsScreen(
     uiState = uiState,
     onFilterSelect = viewModel::selectFilter,
-    onStockStatusSelect = viewModel::changeStockStatus,
+    onStockStatusSelect = viewModel::setStockStatus,
   )
 }
 

@@ -11,8 +11,8 @@ import net.ambitious.android.kuraban.core.domain.model.Item
 import net.ambitious.android.kuraban.core.domain.model.StockFilter
 import net.ambitious.android.kuraban.core.domain.model.StockStatus
 import net.ambitious.android.kuraban.core.domain.repository.FakeItemRepository
-import net.ambitious.android.kuraban.core.domain.usecase.ObserveFilteredItemsUseCase
-import net.ambitious.android.kuraban.core.domain.usecase.SetItemStockStatusUseCase
+import net.ambitious.android.kuraban.core.domain.usecase.GetItemsUseCase
+import net.ambitious.android.kuraban.core.domain.usecase.SetStockStatusUseCase
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -31,8 +31,8 @@ class ItemsViewModelTest {
   private fun createViewModel(savedStateHandle: SavedStateHandle = SavedStateHandle()) =
     ItemsViewModel(
       savedStateHandle = savedStateHandle,
-      observeFilteredItems = ObserveFilteredItemsUseCase(repository),
-      setItemStockStatus = SetItemStockStatusUseCase(repository),
+      getItemsUseCase = GetItemsUseCase(repository),
+      setStockStatusUseCase = SetStockStatusUseCase(repository),
     )
 
   // uiState は購読されている間だけ更新されるため、テストの終わりまで購読し続ける
@@ -86,11 +86,11 @@ class ItemsViewModelTest {
   }
 
   @Test
-  fun changingStockStatusUpdatesTheItem() = runTest {
+  fun settingStockStatusUpdatesTheItem() = runTest {
     val viewModel = createViewModel()
     keepCollectingUiState(viewModel)
 
-    viewModel.changeStockStatus(inStockItem.id, StockStatus.OUT_OF_STOCK)
+    viewModel.setStockStatus(inStockItem.id, StockStatus.OUT_OF_STOCK)
 
     assertEquals(
       ItemsUiState.Success(
@@ -110,7 +110,7 @@ class ItemsViewModelTest {
     keepCollectingUiState(viewModel)
     viewModel.selectFilter(StockFilter.OUT_OF_STOCK_ONLY)
 
-    viewModel.changeStockStatus(outOfStockItem.id, StockStatus.IN_STOCK)
+    viewModel.setStockStatus(outOfStockItem.id, StockStatus.IN_STOCK)
 
     assertEquals(
       ItemsUiState.Success(

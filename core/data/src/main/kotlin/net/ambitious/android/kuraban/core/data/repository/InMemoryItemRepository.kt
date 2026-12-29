@@ -15,7 +15,7 @@ import net.ambitious.android.kuraban.core.domain.repository.ItemRepository
 internal class InMemoryItemRepository @Inject constructor() : ItemRepository {
   private val items = MutableStateFlow(SAMPLE_ITEMS)
 
-  override fun observeAllItems(): Flow<List<Item>> = items.asStateFlow()
+  override val allItems: Flow<List<Item>> = items.asStateFlow()
 
   override suspend fun setStockStatus(itemId: String, status: StockStatus) {
     items.update { currentItems ->

@@ -9,7 +9,7 @@ import net.ambitious.android.kuraban.core.domain.model.StockStatus
 class FakeItemRepository(initialItems: List<Item> = emptyList()) : ItemRepository {
   private val items = MutableStateFlow(initialItems)
 
-  override fun observeAllItems(): Flow<List<Item>> = items
+  override val allItems: Flow<List<Item>> = items
 
   override suspend fun setStockStatus(itemId: String, status: StockStatus) {
     items.update { currentItems ->
