@@ -54,7 +54,9 @@ class ItemsViewModel @Inject constructor(
   internal companion object {
     const val SELECTED_FILTER_KEY = "selectedFilter"
 
-    // 画面の回転で購読が一瞬途切れても、データを読み直さないための猶予
+    // 画面の回転で購読が一瞬途切れても、データを読み直さないための猶予。
+    // 5秒は Android 公式ガイドが構成の変更への対応に使っている値。5秒ちょうどである理由はガイドに書かれていない
+    // https://developer.android.com/topic/libraries/architecture/coroutines
     private const val STOP_TIMEOUT_MILLIS = 5_000L
   }
 }

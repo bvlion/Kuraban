@@ -24,8 +24,6 @@ import androidx.compose.ui.unit.dp
 import net.ambitious.android.kuraban.core.domain.model.Item
 import net.ambitious.android.kuraban.core.domain.model.StockStatus
 
-private val ListPadding = 16.dp
-
 @Composable
 internal fun ItemList(
   items: List<Item>,
@@ -56,9 +54,9 @@ private fun itemListContentPadding(): PaddingValues {
   val spaceBelowToolbar = FloatingToolbarDefaults.ScreenOffset // ItemsScreen がツールバーを浮かせる高さ
   val toolbarSpace = spaceAboveToolbar + FloatingToolbarDefaults.ContainerSize + spaceBelowToolbar
   return PaddingValues(
-    start = safeDrawingPadding.calculateStartPadding(layoutDirection) + ListPadding,
-    top = safeDrawingPadding.calculateTopPadding() + ListPadding,
-    end = safeDrawingPadding.calculateEndPadding(layoutDirection) + ListPadding,
+    start = safeDrawingPadding.calculateStartPadding(layoutDirection) + 16.dp,
+    top = safeDrawingPadding.calculateTopPadding() + 16.dp,
+    end = safeDrawingPadding.calculateEndPadding(layoutDirection) + 16.dp,
     bottom = safeDrawingPadding.calculateBottomPadding() + toolbarSpace,
   )
 }
