@@ -3,7 +3,7 @@ package net.ambitious.android.kuraban.feature.items.navigation
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import kotlinx.serialization.Serializable
-import net.ambitious.android.kuraban.feature.items.ItemsRoute
+import net.ambitious.android.kuraban.feature.items.list.ItemsRoute
 
 /** 商品一覧の画面の行き先。 */
 @Serializable

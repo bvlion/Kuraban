@@ -1,4 +1,4 @@
-package net.ambitious.android.kuraban.feature.items
+package net.ambitious.android.kuraban.feature.items.edit
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -10,6 +10,7 @@ import net.ambitious.android.kuraban.core.domain.model.StockStatus
 import net.ambitious.android.kuraban.core.domain.repository.FakeItemRepository
 import net.ambitious.android.kuraban.core.domain.usecase.GetItemUseCase
 import net.ambitious.android.kuraban.core.domain.usecase.UpdateItemUseCase
+import net.ambitious.android.kuraban.feature.items.MainDispatcherRule
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

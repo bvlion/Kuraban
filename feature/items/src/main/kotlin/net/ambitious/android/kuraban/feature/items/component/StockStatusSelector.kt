@@ -1,10 +1,11 @@
-package net.ambitious.android.kuraban.feature.items
+package net.ambitious.android.kuraban.feature.items.component
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import net.ambitious.android.kuraban.core.domain.model.StockStatus
+import net.ambitious.android.kuraban.feature.items.R
 
 /**
  * 商品1件の「あり」「なし」を選ぶボタン。

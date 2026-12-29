@@ -1,4 +1,4 @@
-package net.ambitious.android.kuraban.feature.items
+package net.ambitious.android.kuraban.feature.items.edit
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

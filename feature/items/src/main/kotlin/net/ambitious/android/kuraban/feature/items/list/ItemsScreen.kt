@@ -1,4 +1,4 @@
-package net.ambitious.android.kuraban.feature.items
+package net.ambitious.android.kuraban.feature.items.list
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -31,6 +31,7 @@ import net.ambitious.android.kuraban.core.domain.model.Item
 import net.ambitious.android.kuraban.core.domain.model.StockFilter
 import net.ambitious.android.kuraban.core.domain.model.StockStatus
 import net.ambitious.android.kuraban.core.ui.theme.KurabanTheme
+import net.ambitious.android.kuraban.feature.items.R
 
 @Composable
 internal fun ItemsRoute(

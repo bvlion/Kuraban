@@ -1,4 +1,4 @@
-package net.ambitious.android.kuraban.feature.items
+package net.ambitious.android.kuraban.feature.items.list
 
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.HorizontalFloatingToolbar
@@ -8,6 +8,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import net.ambitious.android.kuraban.core.domain.model.StockFilter
+import net.ambitious.android.kuraban.feature.items.R
+import net.ambitious.android.kuraban.feature.items.component.SingleChoiceButtonGroup
 
 /** 一覧の絞り込みと商品の登録を置く、画面に浮かせるツールバー。 */
 @Composable

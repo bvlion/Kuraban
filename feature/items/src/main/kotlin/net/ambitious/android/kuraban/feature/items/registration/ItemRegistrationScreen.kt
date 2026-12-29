@@ -1,4 +1,4 @@
-package net.ambitious.android.kuraban.feature.items
+package net.ambitious.android.kuraban.feature.items.registration
 
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.ListItemDefaults
@@ -21,6 +21,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import net.ambitious.android.kuraban.core.domain.model.StockStatus
 import net.ambitious.android.kuraban.core.domain.model.isValidItemName
 import net.ambitious.android.kuraban.core.ui.theme.KurabanTheme
+import net.ambitious.android.kuraban.feature.items.R
+import net.ambitious.android.kuraban.feature.items.component.ItemFormButtons
+import net.ambitious.android.kuraban.feature.items.component.ItemFormLayout
+import net.ambitious.android.kuraban.feature.items.component.ItemTextFields
+import net.ambitious.android.kuraban.feature.items.component.StockStatusSelector
+import net.ambitious.android.kuraban.feature.items.component.itemRowColors
 
 @Composable
 internal fun ItemRegistrationRoute(
