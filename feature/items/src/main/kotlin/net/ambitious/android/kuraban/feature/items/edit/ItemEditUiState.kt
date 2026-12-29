@@ -6,7 +6,7 @@ sealed interface ItemEditUiState {
   data object Loading : ItemEditUiState
 
   /** @property originalItem 編集を始めた時点の商品。入力欄の初期値にする。 */
-  data class Loaded(
+  data class Success(
     val originalItem: Item,
     val saveStatus: SaveStatus,
   ) : ItemEditUiState
@@ -17,7 +17,7 @@ sealed interface ItemEditUiState {
 
 /** 編集した内容の保存の進み具合。 */
 enum class SaveStatus {
-  NOT_SAVED,
+  EDITING,
   SAVING,
 
   /** 保存が終わり、画面を閉じてよい。 */

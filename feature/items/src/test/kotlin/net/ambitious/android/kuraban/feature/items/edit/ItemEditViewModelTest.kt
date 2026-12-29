@@ -32,8 +32,8 @@ class ItemEditViewModelTest {
       updateItemUseCase = UpdateItemUseCase(repository),
     )
 
-  private fun loadedState(saveStatus: SaveStatus) =
-    ItemEditUiState.Loaded(originalItem = milk, saveStatus = saveStatus)
+  private fun successState(saveStatus: SaveStatus) =
+    ItemEditUiState.Success(originalItem = milk, saveStatus = saveStatus)
 
   @Test
   fun loadsTheItemToEdit() = runTest {
@@ -42,7 +42,7 @@ class ItemEditViewModelTest {
 
     advanceUntilIdle()
 
-    assertEquals(loadedState(SaveStatus.NOT_SAVED), viewModel.uiState.value)
+    assertEquals(successState(SaveStatus.EDITING), viewModel.uiState.value)
   }
 
   @Test
@@ -60,11 +60,11 @@ class ItemEditViewModelTest {
     advanceUntilIdle()
 
     viewModel.updateItem(name = "低脂肪乳", purchasePlace = "")
-    assertEquals(loadedState(SaveStatus.SAVING), viewModel.uiState.value)
+    assertEquals(successState(SaveStatus.SAVING), viewModel.uiState.value)
 
     advanceUntilIdle()
 
-    assertEquals(loadedState(SaveStatus.SAVED), viewModel.uiState.value)
+    assertEquals(successState(SaveStatus.SAVED), viewModel.uiState.value)
     assertEquals(
       listOf(milk.copy(name = "低脂肪乳", purchasePlace = null)),
       repository.allItems.first(),
