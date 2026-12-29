@@ -1,25 +1,9 @@
 package net.ambitious.android.kuraban.feature.items
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -30,7 +14,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -88,35 +71,22 @@ internal fun ItemRegistrationScreen(
     }
   }
 
-  Surface(
-    modifier = modifier.fillMaxSize(),
-    color = MaterialTheme.colorScheme.surfaceContainer,
-  ) {
-    Column(
-      modifier = Modifier
-        .fillMaxSize()
-        // ヘッダがないので、システムバーとキーボードを避ける余白をここで取る
-        .windowInsetsPadding(WindowInsets.safeDrawing)
-        // 横向きや大きい文字でもボタンまで届くようにする
-        .verticalScroll(rememberScrollState())
-        .padding(16.dp),
-      verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-      ItemTextFields(
-        nameState = nameState,
-        purchasePlaceState = purchasePlaceState,
-        onInputDone = submit,
-      )
-      StockStatusField(
-        selectedStatus = selectedStockStatus,
-        onStatusSelect = { status -> selectedStockStatus = status },
-      )
-      RegistrationButtons(
-        canRegister = canRegister,
-        onRegisterClick = submit,
-        onCancelClick = onCancelClick,
-      )
-    }
+  ItemFormLayout(modifier = modifier) {
+    ItemTextFields(
+      nameState = nameState,
+      purchasePlaceState = purchasePlaceState,
+      onInputDone = submit,
+    )
+    StockStatusField(
+      selectedStatus = selectedStockStatus,
+      onStatusSelect = { status -> selectedStockStatus = status },
+    )
+    ItemFormButtons(
+      submitLabel = stringResource(R.string.item_registration_register),
+      canSubmit = canRegister,
+      onSubmitClick = submit,
+      onCancelClick = onCancelClick,
+    )
   }
 }
 
@@ -139,25 +109,6 @@ private fun StockStatusField(
     colors = itemRowColors(),
   ) {
     Text(label)
-  }
-}
-
-@Composable
-private fun RegistrationButtons(
-  canRegister: Boolean,
-  onRegisterClick: () -> Unit,
-  onCancelClick: () -> Unit,
-) {
-  Row(
-    modifier = Modifier.fillMaxWidth(),
-    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-  ) {
-    TextButton(onClick = onCancelClick, shapes = ButtonDefaults.shapes()) {
-      Text(stringResource(R.string.item_registration_cancel))
-    }
-    Button(onClick = onRegisterClick, shapes = ButtonDefaults.shapes(), enabled = canRegister) {
-      Text(stringResource(R.string.item_registration_register))
-    }
   }
 }
 

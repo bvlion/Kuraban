@@ -24,6 +24,14 @@ class FakeItemRepository(initialItems: List<Item> = emptyList()) : ItemRepositor
     }
   }
 
+  override suspend fun updateItem(itemId: String, name: String, purchasePlace: String?) {
+    items.update { currentItems ->
+      currentItems.map { item ->
+        if (item.id == itemId) item.copy(name = name, purchasePlace = purchasePlace) else item
+      }
+    }
+  }
+
   override suspend fun setStockStatus(itemId: String, status: StockStatus) {
     items.update { currentItems ->
       currentItems.map { item -> if (item.id == itemId) item.copy(stockStatus = status) else item }
