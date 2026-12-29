@@ -44,24 +44,28 @@ class ItemEditViewModel @AssistedInject constructor(
   }
 
   fun updateItem(name: String, purchasePlace: String) {
-    writeOnce(inProgress = EditStatus.SAVING, finished = EditStatus.SAVED) {
+    finishEditing(inProgress = EditStatus.SAVING, finished = EditStatus.SAVED) {
       updateItemUseCase(itemId = itemId, name = name, purchasePlace = purchasePlace)
     }
   }
 
   fun deleteItem() {
-    writeOnce(inProgress = EditStatus.DELETING, finished = EditStatus.DELETED) {
+    finishEditing(inProgress = EditStatus.DELETING, finished = EditStatus.DELETED) {
       deleteItemUseCase(itemId)
     }
   }
 
   /** 保存と削除は、合わせて1回だけ実行する。ボタンの連打などで重ならないようにする。 */
-  private fun writeOnce(inProgress: EditStatus, finished: EditStatus, write: suspend () -> Unit) {
+  private fun finishEditing(
+    inProgress: EditStatus,
+    finished: EditStatus,
+    changeItem: suspend () -> Unit,
+  ) {
     val successState = mutableUiState.value as? ItemEditUiState.Success ?: return
     if (successState.editStatus != EditStatus.EDITING) return
     mutableUiState.value = successState.copy(editStatus = inProgress)
     viewModelScope.launch {
-      write()
+      changeItem()
       mutableUiState.value = successState.copy(editStatus = finished)
     }
   }

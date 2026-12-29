@@ -12,7 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import net.ambitious.android.kuraban.core.domain.model.Item
@@ -23,6 +22,7 @@ import net.ambitious.android.kuraban.feature.items.R
 import net.ambitious.android.kuraban.feature.items.component.ItemFormButtons
 import net.ambitious.android.kuraban.feature.items.component.ItemFormLayout
 import net.ambitious.android.kuraban.feature.items.component.ItemTextFields
+import net.ambitious.android.kuraban.feature.items.component.isResumed
 
 @Composable
 internal fun ItemEditRoute(
@@ -44,16 +44,15 @@ internal fun ItemEditRoute(
     if (shouldClose) onClose()
   }
   val lifecycleOwner = LocalLifecycleOwner.current
-  // 閉じ始めても遷移が終わるまではボタンを押せる。
-  // キャンセルや戻るの後に保存や削除がされないように、表示中だけ受け付ける
-  val isResumed = { lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) }
   ItemEditScreen(
     uiState = uiState,
+    // 閉じ始めても遷移が終わるまではボタンを押せる。
+    // キャンセルや戻るの後に保存や削除がされないように、表示中だけ受け付ける
     onSave = { name, purchasePlace ->
-      if (isResumed()) viewModel.updateItem(name, purchasePlace)
+      if (lifecycleOwner.isResumed()) viewModel.updateItem(name, purchasePlace)
     },
     onDelete = {
-      if (isResumed()) viewModel.deleteItem()
+      if (lifecycleOwner.isResumed()) viewModel.deleteItem()
     },
     onCancelClick = onClose,
   )

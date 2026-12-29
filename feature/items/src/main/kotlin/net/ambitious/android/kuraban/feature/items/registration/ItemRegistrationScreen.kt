@@ -15,7 +15,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import net.ambitious.android.kuraban.core.domain.model.StockStatus
@@ -26,6 +25,7 @@ import net.ambitious.android.kuraban.feature.items.component.ItemFormButtons
 import net.ambitious.android.kuraban.feature.items.component.ItemFormLayout
 import net.ambitious.android.kuraban.feature.items.component.ItemTextFields
 import net.ambitious.android.kuraban.feature.items.component.StockStatusSelector
+import net.ambitious.android.kuraban.feature.items.component.isResumed
 import net.ambitious.android.kuraban.feature.items.component.itemRowColors
 
 @Composable
@@ -44,7 +44,7 @@ internal fun ItemRegistrationRoute(
     onRegister = { name, purchasePlace, stockStatus ->
       // 閉じ始めても遷移が終わるまではボタンを押せる。
       // キャンセルや戻るの後に登録されないように、表示中だけ受け付ける
-      if (lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+      if (lifecycleOwner.isResumed()) {
         viewModel.addItem(name, purchasePlace, stockStatus)
       }
     },

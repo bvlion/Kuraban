@@ -22,6 +22,7 @@ enum class EditStatus {
 
   /** 保存が終わり、画面を閉じてよい。 */
   SAVED,
+
   DELETING,
 
   /** 削除が終わり、画面を閉じてよい。 */
