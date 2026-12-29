@@ -36,19 +36,19 @@ class ItemEditViewModel @AssistedInject constructor(
       mutableUiState.value = if (item == null) {
         ItemEditUiState.ItemNotFound
       } else {
-        ItemEditUiState.Loaded(originalItem = item, saveStatus = SaveStatus.NOT_SAVED)
+        ItemEditUiState.Success(originalItem = item, saveStatus = SaveStatus.EDITING)
       }
     }
   }
 
   fun updateItem(name: String, purchasePlace: String) {
-    val loadedState = mutableUiState.value as? ItemEditUiState.Loaded ?: return
+    val successState = mutableUiState.value as? ItemEditUiState.Success ?: return
     // ボタンの連打などで、2回保存しないようにする
-    if (loadedState.saveStatus != SaveStatus.NOT_SAVED) return
-    mutableUiState.value = loadedState.copy(saveStatus = SaveStatus.SAVING)
+    if (successState.saveStatus != SaveStatus.EDITING) return
+    mutableUiState.value = successState.copy(saveStatus = SaveStatus.SAVING)
     viewModelScope.launch {
       updateItemUseCase(itemId = itemId, name = name, purchasePlace = purchasePlace)
-      mutableUiState.value = loadedState.copy(saveStatus = SaveStatus.SAVED)
+      mutableUiState.value = successState.copy(saveStatus = SaveStatus.SAVED)
     }
   }
 }

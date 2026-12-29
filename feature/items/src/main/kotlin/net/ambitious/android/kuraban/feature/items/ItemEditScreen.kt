@@ -32,7 +32,7 @@ internal fun ItemEditRoute(
   val shouldClose = when (val state = uiState) {
     ItemEditUiState.Loading -> false
     // 保存が終わってから閉じる。先に閉じると ViewModel が破棄され、保存が中断されることがある
-    is ItemEditUiState.Loaded -> state.saveStatus == SaveStatus.SAVED
+    is ItemEditUiState.Success -> state.saveStatus == SaveStatus.SAVED
     ItemEditUiState.ItemNotFound -> true
   }
   LaunchedEffect(shouldClose) {
@@ -65,7 +65,7 @@ internal fun ItemEditScreen(
       ItemEditUiState.Loading -> LoadingIndicator(
         modifier = Modifier.align(Alignment.CenterHorizontally),
       )
-      is ItemEditUiState.Loaded -> ItemEditForm(
+      is ItemEditUiState.Success -> ItemEditForm(
         uiState = uiState,
         onSave = onSave,
         onCancelClick = onCancelClick,
@@ -78,7 +78,7 @@ internal fun ItemEditScreen(
 
 @Composable
 private fun ColumnScope.ItemEditForm(
-  uiState: ItemEditUiState.Loaded,
+  uiState: ItemEditUiState.Success,
   onSave: (name: String, purchasePlace: String) -> Unit,
   onCancelClick: () -> Unit,
 ) {
@@ -89,7 +89,7 @@ private fun ColumnScope.ItemEditForm(
     rememberTextFieldState(initialText = uiState.originalItem.purchasePlace.orEmpty())
 
   val canSave =
-    uiState.saveStatus == SaveStatus.NOT_SAVED && isValidItemName(nameState.text.toString())
+    uiState.saveStatus == SaveStatus.EDITING && isValidItemName(nameState.text.toString())
   val submit = {
     if (canSave) {
       onSave(nameState.text.toString(), purchasePlaceState.text.toString())
@@ -114,14 +114,14 @@ private fun ColumnScope.ItemEditForm(
 private fun ItemEditScreenPreview() {
   KurabanTheme {
     ItemEditScreen(
-      uiState = ItemEditUiState.Loaded(
+      uiState = ItemEditUiState.Success(
         originalItem = Item(
           id = "1",
           name = "牛乳",
           purchasePlace = "スーパー",
           stockStatus = StockStatus.IN_STOCK,
         ),
-        saveStatus = SaveStatus.NOT_SAVED,
+        saveStatus = SaveStatus.EDITING,
       ),
       onSave = { _, _ -> },
       onCancelClick = {},
