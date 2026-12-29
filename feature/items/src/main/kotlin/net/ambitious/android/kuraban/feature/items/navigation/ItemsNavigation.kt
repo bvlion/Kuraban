@@ -9,7 +9,11 @@ import net.ambitious.android.kuraban.feature.items.ItemsRoute
 @Serializable
 data object ItemsDestination
 
-/** NavHost に商品一覧の画面を登録する。 */
-fun NavGraphBuilder.itemsScreen() {
-  composable<ItemsDestination> { ItemsRoute() }
+/**
+ * NavHost に商品一覧の画面を登録する。
+ *
+ * @param onAddItemClick 商品を登録する操作が選ばれたときに呼ぶ。
+ */
+fun NavGraphBuilder.itemsScreen(onAddItemClick: () -> Unit) {
+  composable<ItemsDestination> { ItemsRoute(onAddItemClick = onAddItemClick) }
 }

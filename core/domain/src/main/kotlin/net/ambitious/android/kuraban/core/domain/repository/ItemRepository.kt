@@ -8,6 +8,9 @@ interface ItemRepository {
   /** 絞り込まずに全商品を流す。内容が変わるたびに最新の一覧を流し直す。 */
   val allItems: Flow<List<Item>>
 
+  /** 商品を一覧の末尾に追加する。id は実装が割り当てる。 */
+  suspend fun addItem(name: String, purchasePlace: String?, stockStatus: StockStatus)
+
   /** 指定した商品のストックの有無を書き換える。該当する商品がなければ何もしない。 */
   suspend fun setStockStatus(itemId: String, status: StockStatus)
 }

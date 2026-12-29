@@ -13,7 +13,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ListItemShapes
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,6 +22,9 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import net.ambitious.android.kuraban.core.domain.model.Item
 import net.ambitious.android.kuraban.core.domain.model.StockStatus
+
+// 追加ボタン付きのツールバーの高さ。material3 の FAB の最大サイズに合わせた値で、公開の定数はない
+private val TOOLBAR_WITH_FAB_HEIGHT = 80.dp
 
 @Composable
 internal fun ItemList(
@@ -50,8 +52,8 @@ internal fun ItemList(
 private fun itemListContentPadding(): PaddingValues {
   val safeDrawingPadding = WindowInsets.safeDrawing.asPaddingValues()
   val layoutDirection = LocalLayoutDirection.current
-  // ツールバーの高さに、上の余白（末尾の行との間）と下の余白（ItemsScreen が浮かせる高さ）を足す
-  val toolbarSpace = FloatingToolbarDefaults.ContainerSize + FloatingToolbarDefaults.ScreenOffset * 2
+  // ツールバーの高さに、末尾の行との余白と、ツールバーを浮かせる余白を足す
+  val toolbarSpace = TOOLBAR_WITH_FAB_HEIGHT + FloatingToolbarDefaults.ScreenOffset * 2
   return PaddingValues(
     start = safeDrawingPadding.calculateStartPadding(layoutDirection) + 16.dp,
     top = safeDrawingPadding.calculateTopPadding() + 16.dp,
@@ -68,19 +70,18 @@ private fun ItemRow(
 ) {
   SegmentedListItem(
     shapes = shapes,
-    supportingContent = { Text(item.purchasePlace) },
+    // 購入場所を決めていない商品は、空の行を残さず商品名だけにする
+    supportingContent = item.purchasePlace?.let { purchasePlace -> { Text(purchasePlace) } },
     trailingContent = {
       StockStatusSelector(
-        itemName = item.name,
+        // 読み上げで行のボタンだけをたどっても、どの商品のものか分かるようにする
+        contentDescriptionPrefix = item.name,
         selectedStatus = item.stockStatus,
         onStatusSelect = onStockStatusSelect,
       )
     },
     verticalAlignment = Alignment.CenterVertically,
-    // 背景の surfaceContainer に対して、ダークテーマでも行が明るく浮くようにする
-    colors = ListItemDefaults.segmentedColors(
-      containerColor = MaterialTheme.colorScheme.surfaceBright,
-    ),
+    colors = itemRowColors(),
   ) {
     Text(item.name)
   }

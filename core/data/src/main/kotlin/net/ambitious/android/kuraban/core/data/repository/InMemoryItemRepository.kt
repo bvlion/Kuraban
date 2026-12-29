@@ -1,5 +1,6 @@
 package net.ambitious.android.kuraban.core.data.repository
 
+import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
@@ -16,6 +17,16 @@ internal class InMemoryItemRepository @Inject constructor() : ItemRepository {
   private val items = MutableStateFlow(SAMPLE_ITEMS)
 
   override val allItems: Flow<List<Item>> = items.asStateFlow()
+
+  override suspend fun addItem(name: String, purchasePlace: String?, stockStatus: StockStatus) {
+    val addedItem = Item(
+      id = UUID.randomUUID().toString(),
+      name = name,
+      purchasePlace = purchasePlace,
+      stockStatus = stockStatus,
+    )
+    items.update { currentItems -> currentItems + addedItem }
+  }
 
   override suspend fun setStockStatus(itemId: String, status: StockStatus) {
     items.update { currentItems ->

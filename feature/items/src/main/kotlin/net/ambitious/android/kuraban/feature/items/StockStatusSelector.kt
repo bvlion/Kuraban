@@ -6,10 +6,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import net.ambitious.android.kuraban.core.domain.model.StockStatus
 
-/** 商品1件の「あり」「なし」を選ぶボタン。 */
+/**
+ * 商品1件の「あり」「なし」を選ぶボタン。
+ *
+ * @param contentDescriptionPrefix 読み上げで「あり」「なし」の前に付ける言葉。何のボタンかを伝える。
+ */
 @Composable
 internal fun StockStatusSelector(
-  itemName: String,
+  contentDescriptionPrefix: String,
   selectedStatus: StockStatus,
   onStatusSelect: (StockStatus) -> Unit,
 ) {
@@ -19,11 +23,10 @@ internal fun StockStatusSelector(
     selectedOption = selectedStatus,
     onOptionSelect = onStatusSelect,
     optionLabel = { status -> stockStatusLabel(status) },
-    // 読み上げで行のボタンだけをたどっても、どの商品のものか分かるようにする
     optionContentDescription = { status ->
       stringResource(
         R.string.items_stock_status_content_description,
-        itemName,
+        contentDescriptionPrefix,
         stockStatusLabel(status),
       )
     },
