@@ -12,41 +12,49 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import net.ambitious.android.kuraban.core.domain.usecase.ObserveItemsUseCase
-import net.ambitious.android.kuraban.core.domain.usecase.SetItemStockUseCase
+import net.ambitious.android.kuraban.core.domain.model.StockFilter
+import net.ambitious.android.kuraban.core.domain.model.StockStatus
+import net.ambitious.android.kuraban.core.domain.usecase.ObserveFilteredItemsUseCase
+import net.ambitious.android.kuraban.core.domain.usecase.SetItemStockStatusUseCase
 
 @HiltViewModel
 class ItemsViewModel @Inject constructor(
   private val savedStateHandle: SavedStateHandle,
-  observeItems: ObserveItemsUseCase,
-  private val setItemStock: SetItemStockUseCase,
+  observeFilteredItems: ObserveFilteredItemsUseCase,
+  private val setItemStockStatus: SetItemStockStatusUseCase,
 ) : ViewModel() {
 
+  // SavedStateHandle に置くことで、プロセスが再生成されても選んだ絞り込みが残る
+  private val selectedFilter =
+    savedStateHandle.getStateFlow(SELECTED_FILTER_KEY, StockFilter.ALL)
+
   @OptIn(ExperimentalCoroutinesApi::class)
-  val uiState: StateFlow<ItemsUiState> = savedStateHandle
-    .getStateFlow(OUT_OF_STOCK_ONLY_KEY, false)
-    .flatMapLatest { outOfStockOnly ->
-      observeItems(outOfStockOnly).map { items ->
-        ItemsUiState.Success(items = items, outOfStockOnly = outOfStockOnly)
+  val uiState: StateFlow<ItemsUiState> = selectedFilter
+    .flatMapLatest { filter ->
+      observeFilteredItems(filter).map { filteredItems ->
+        ItemsUiState.Success(filteredItems = filteredItems, selectedFilter = filter)
       }
     }
     .stateIn(
       scope = viewModelScope,
-      started = SharingStarted.WhileSubscribed(5_000),
+      started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
       initialValue = ItemsUiState.Loading,
     )
 
-  fun setOutOfStockOnly(outOfStockOnly: Boolean) {
-    savedStateHandle[OUT_OF_STOCK_ONLY_KEY] = outOfStockOnly
+  fun selectFilter(filter: StockFilter) {
+    savedStateHandle[SELECTED_FILTER_KEY] = filter
   }
 
-  fun setStock(itemId: String, isInStock: Boolean) {
+  fun selectStockStatus(itemId: String, status: StockStatus) {
     viewModelScope.launch {
-      setItemStock(itemId, isInStock)
+      setItemStockStatus(itemId, status)
     }
   }
 
   internal companion object {
-    const val OUT_OF_STOCK_ONLY_KEY = "outOfStockOnly"
+    const val SELECTED_FILTER_KEY = "selectedFilter"
+
+    // 画面の回転で購読が一瞬途切れても、データを読み直さないための猶予
+    private const val STOP_TIMEOUT_MILLIS = 5_000L
   }
 }

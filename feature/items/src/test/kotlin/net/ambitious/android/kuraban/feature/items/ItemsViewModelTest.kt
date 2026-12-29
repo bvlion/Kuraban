@@ -8,9 +8,11 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import net.ambitious.android.kuraban.core.domain.model.Item
+import net.ambitious.android.kuraban.core.domain.model.StockFilter
+import net.ambitious.android.kuraban.core.domain.model.StockStatus
 import net.ambitious.android.kuraban.core.domain.repository.FakeItemRepository
-import net.ambitious.android.kuraban.core.domain.usecase.ObserveItemsUseCase
-import net.ambitious.android.kuraban.core.domain.usecase.SetItemStockUseCase
+import net.ambitious.android.kuraban.core.domain.usecase.ObserveFilteredItemsUseCase
+import net.ambitious.android.kuraban.core.domain.usecase.SetItemStockStatusUseCase
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -20,18 +22,21 @@ class ItemsViewModelTest {
   @get:Rule
   val mainDispatcherRule = MainDispatcherRule()
 
-  private val inStock = Item(id = "1", name = "牛乳", purchasePlace = "スーパー", isInStock = true)
-  private val outOfStock = Item(id = "2", name = "電池", purchasePlace = "ホームセンター", isInStock = false)
-  private val repository = FakeItemRepository(listOf(inStock, outOfStock))
+  private val inStockItem =
+    Item(id = "1", name = "牛乳", purchasePlace = "スーパー", stockStatus = StockStatus.IN_STOCK)
+  private val outOfStockItem =
+    Item(id = "2", name = "電池", purchasePlace = "ホームセンター", stockStatus = StockStatus.OUT_OF_STOCK)
+  private val repository = FakeItemRepository(listOf(inStockItem, outOfStockItem))
 
   private fun createViewModel(savedStateHandle: SavedStateHandle = SavedStateHandle()) =
     ItemsViewModel(
       savedStateHandle = savedStateHandle,
-      observeItems = ObserveItemsUseCase(repository),
-      setItemStock = SetItemStockUseCase(repository),
+      observeFilteredItems = ObserveFilteredItemsUseCase(repository),
+      setItemStockStatus = SetItemStockStatusUseCase(repository),
     )
 
-  private fun TestScope.collectUiState(viewModel: ItemsViewModel) {
+  // uiState は購読されている間だけ更新されるため、テストの終わりまで購読し続ける
+  private fun TestScope.keepCollectingUiState(viewModel: ItemsViewModel) {
     backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
       viewModel.uiState.collect()
     }
@@ -45,71 +50,91 @@ class ItemsViewModelTest {
   @Test
   fun showsAllItemsByDefault() = runTest {
     val viewModel = createViewModel()
-    collectUiState(viewModel)
-
-    assertEquals(
-      ItemsUiState.Success(items = listOf(inStock, outOfStock), outOfStockOnly = false),
-      viewModel.uiState.value,
-    )
-  }
-
-  @Test
-  fun filterCanBeTurnedOnAndOff() = runTest {
-    val viewModel = createViewModel()
-    collectUiState(viewModel)
-
-    viewModel.setOutOfStockOnly(true)
-    assertEquals(
-      ItemsUiState.Success(items = listOf(outOfStock), outOfStockOnly = true),
-      viewModel.uiState.value,
-    )
-
-    viewModel.setOutOfStockOnly(false)
-    assertEquals(
-      ItemsUiState.Success(items = listOf(inStock, outOfStock), outOfStockOnly = false),
-      viewModel.uiState.value,
-    )
-  }
-
-  @Test
-  fun setStockUpdatesTheItem() = runTest {
-    val viewModel = createViewModel()
-    collectUiState(viewModel)
-
-    viewModel.setStock(inStock.id, isInStock = false)
+    keepCollectingUiState(viewModel)
 
     assertEquals(
       ItemsUiState.Success(
-        items = listOf(inStock.copy(isInStock = false), outOfStock),
-        outOfStockOnly = false,
+        filteredItems = listOf(inStockItem, outOfStockItem),
+        selectedFilter = StockFilter.ALL,
       ),
       viewModel.uiState.value,
     )
   }
 
   @Test
-  fun itemLeavesTheFilteredListWhenBackInStock() = runTest {
+  fun selectingFilterSwitchesTheListedItems() = runTest {
     val viewModel = createViewModel()
-    collectUiState(viewModel)
-    viewModel.setOutOfStockOnly(true)
+    keepCollectingUiState(viewModel)
 
-    viewModel.setStock(outOfStock.id, isInStock = true)
-
+    viewModel.selectFilter(StockFilter.OUT_OF_STOCK_ONLY)
     assertEquals(
-      ItemsUiState.Success(items = emptyList(), outOfStockOnly = true),
+      ItemsUiState.Success(
+        filteredItems = listOf(outOfStockItem),
+        selectedFilter = StockFilter.OUT_OF_STOCK_ONLY,
+      ),
+      viewModel.uiState.value,
+    )
+
+    viewModel.selectFilter(StockFilter.ALL)
+    assertEquals(
+      ItemsUiState.Success(
+        filteredItems = listOf(inStockItem, outOfStockItem),
+        selectedFilter = StockFilter.ALL,
+      ),
       viewModel.uiState.value,
     )
   }
 
   @Test
-  fun restoresFilterFromSavedState() = runTest {
-    val viewModel = createViewModel(
-      SavedStateHandle(mapOf(ItemsViewModel.OUT_OF_STOCK_ONLY_KEY to true)),
-    )
-    collectUiState(viewModel)
+  fun selectingStockStatusUpdatesTheItem() = runTest {
+    val viewModel = createViewModel()
+    keepCollectingUiState(viewModel)
+
+    viewModel.selectStockStatus(inStockItem.id, StockStatus.OUT_OF_STOCK)
 
     assertEquals(
-      ItemsUiState.Success(items = listOf(outOfStock), outOfStockOnly = true),
+      ItemsUiState.Success(
+        filteredItems = listOf(
+          inStockItem.copy(stockStatus = StockStatus.OUT_OF_STOCK),
+          outOfStockItem,
+        ),
+        selectedFilter = StockFilter.ALL,
+      ),
+      viewModel.uiState.value,
+    )
+  }
+
+  @Test
+  fun itemLeavesOutOfStockOnlyListWhenBackInStock() = runTest {
+    val viewModel = createViewModel()
+    keepCollectingUiState(viewModel)
+    viewModel.selectFilter(StockFilter.OUT_OF_STOCK_ONLY)
+
+    viewModel.selectStockStatus(outOfStockItem.id, StockStatus.IN_STOCK)
+
+    assertEquals(
+      ItemsUiState.Success(
+        filteredItems = emptyList(),
+        selectedFilter = StockFilter.OUT_OF_STOCK_ONLY,
+      ),
+      viewModel.uiState.value,
+    )
+  }
+
+  @Test
+  fun restoresSelectedFilterFromSavedState() = runTest {
+    val viewModel = createViewModel(
+      SavedStateHandle(
+        mapOf(ItemsViewModel.SELECTED_FILTER_KEY to StockFilter.OUT_OF_STOCK_ONLY),
+      ),
+    )
+    keepCollectingUiState(viewModel)
+
+    assertEquals(
+      ItemsUiState.Success(
+        filteredItems = listOf(outOfStockItem),
+        selectedFilter = StockFilter.OUT_OF_STOCK_ONLY,
+      ),
       viewModel.uiState.value,
     )
   }

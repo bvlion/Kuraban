@@ -5,5 +5,5 @@ data class Item(
   val id: String,
   val name: String,
   val purchasePlace: String,
-  val isInStock: Boolean,
+  val stockStatus: StockStatus,
 )
