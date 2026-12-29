@@ -45,7 +45,7 @@ class ItemsViewModel @Inject constructor(
     savedStateHandle[SELECTED_FILTER_KEY] = filter
   }
 
-  fun selectStockStatus(itemId: String, status: StockStatus) {
+  fun changeStockStatus(itemId: String, status: StockStatus) {
     viewModelScope.launch {
       setItemStockStatus(itemId, status)
     }

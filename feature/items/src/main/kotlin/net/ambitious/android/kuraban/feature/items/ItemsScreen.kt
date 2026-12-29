@@ -38,7 +38,7 @@ internal fun ItemsRoute(viewModel: ItemsViewModel = hiltViewModel()) {
   ItemsScreen(
     uiState = uiState,
     onFilterSelect = viewModel::selectFilter,
-    onStockStatusSelect = viewModel::selectStockStatus,
+    onStockStatusSelect = viewModel::changeStockStatus,
   )
 }
 
@@ -55,7 +55,10 @@ internal fun ItemsScreen(
     color = MaterialTheme.colorScheme.surfaceContainer,
   ) {
     when (uiState) {
-      ItemsUiState.Loading -> Box(contentAlignment = Alignment.Center) {
+      ItemsUiState.Loading -> Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center,
+      ) {
         LoadingIndicator()
       }
       is ItemsUiState.Success -> ItemsContent(

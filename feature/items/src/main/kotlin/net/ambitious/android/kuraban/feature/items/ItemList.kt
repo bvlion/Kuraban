@@ -52,8 +52,9 @@ internal fun ItemList(
 private fun itemListContentPadding(): PaddingValues {
   val safeDrawingPadding = WindowInsets.safeDrawing.asPaddingValues()
   val layoutDirection = LocalLayoutDirection.current
-  val toolbarSpace =
-    FloatingToolbarDefaults.ContainerSize + FloatingToolbarDefaults.ScreenOffset * 2
+  val spaceAboveToolbar = FloatingToolbarDefaults.ScreenOffset // 末尾の行との間
+  val spaceBelowToolbar = FloatingToolbarDefaults.ScreenOffset // ItemsScreen がツールバーを浮かせる高さ
+  val toolbarSpace = spaceAboveToolbar + FloatingToolbarDefaults.ContainerSize + spaceBelowToolbar
   return PaddingValues(
     start = safeDrawingPadding.calculateStartPadding(layoutDirection) + ListPadding,
     top = safeDrawingPadding.calculateTopPadding() + ListPadding,

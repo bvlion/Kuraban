@@ -86,11 +86,11 @@ class ItemsViewModelTest {
   }
 
   @Test
-  fun selectingStockStatusUpdatesTheItem() = runTest {
+  fun changingStockStatusUpdatesTheItem() = runTest {
     val viewModel = createViewModel()
     keepCollectingUiState(viewModel)
 
-    viewModel.selectStockStatus(inStockItem.id, StockStatus.OUT_OF_STOCK)
+    viewModel.changeStockStatus(inStockItem.id, StockStatus.OUT_OF_STOCK)
 
     assertEquals(
       ItemsUiState.Success(
@@ -110,7 +110,7 @@ class ItemsViewModelTest {
     keepCollectingUiState(viewModel)
     viewModel.selectFilter(StockFilter.OUT_OF_STOCK_ONLY)
 
-    viewModel.selectStockStatus(outOfStockItem.id, StockStatus.IN_STOCK)
+    viewModel.changeStockStatus(outOfStockItem.id, StockStatus.IN_STOCK)
 
     assertEquals(
       ItemsUiState.Success(
