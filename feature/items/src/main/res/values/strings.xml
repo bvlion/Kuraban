@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="items_filter_all">すべて</string>
+  <string name="items_filter_out_of_stock_only">なしのみ</string>
+  <string name="items_stock_status_in_stock">あり</string>
+  <string name="items_stock_status_out_of_stock">なし</string>
+  <!-- 読み上げ用。1つ目は商品名、2つ目はボタンの文字（あり・なし） -->
+  <string name="items_stock_status_content_description">%1$s、%2$s</string>
+  <string name="items_empty_message_all">商品がありません</string>
+  <string name="items_empty_message_out_of_stock_only">ストックなしの商品はありません</string>
+</resources>

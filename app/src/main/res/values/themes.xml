@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- 画面が描かれるまでの地の色。Compose の背景に近い色にして切り替わりを目立たせない -->
+  <style name="Theme.Kuraban" parent="android:Theme.DeviceDefault.Light.NoActionBar">
+    <item name="android:windowBackground">@android:color/system_neutral1_50</item>
+  </style>
+</resources>
