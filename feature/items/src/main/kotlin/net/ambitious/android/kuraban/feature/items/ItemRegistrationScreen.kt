@@ -36,6 +36,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import net.ambitious.android.kuraban.core.domain.model.StockStatus
+import net.ambitious.android.kuraban.core.domain.model.isValidItemName
 import net.ambitious.android.kuraban.core.ui.theme.KurabanTheme
 
 @Composable
@@ -75,7 +76,8 @@ internal fun ItemRegistrationScreen(
   val purchasePlaceState = rememberTextFieldState()
   var selectedStockStatus by rememberSaveable { mutableStateOf(StockStatus.IN_STOCK) }
 
-  val canRegister = uiState == ItemRegistrationUiState.Editing && nameState.text.isNotBlank()
+  val canRegister =
+    uiState == ItemRegistrationUiState.Editing && isValidItemName(nameState.text.toString())
   val register = {
     if (canRegister) {
       onRegisterClick(
