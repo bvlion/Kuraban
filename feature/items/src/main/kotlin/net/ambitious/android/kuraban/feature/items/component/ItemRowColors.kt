@@ -1,4 +1,4 @@
-package net.ambitious.android.kuraban.feature.items
+package net.ambitious.android.kuraban.feature.items.component
 
 import androidx.compose.material3.ListItemColors
 import androidx.compose.material3.ListItemDefaults

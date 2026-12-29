@@ -1,4 +1,4 @@
-package net.ambitious.android.kuraban.feature.items
+package net.ambitious.android.kuraban.feature.items.list
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel

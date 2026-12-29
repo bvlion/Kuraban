@@ -1,4 +1,4 @@
-package net.ambitious.android.kuraban.feature.items
+package net.ambitious.android.kuraban.feature.items.list
 
 import androidx.lifecycle.SavedStateHandle
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -13,6 +13,7 @@ import net.ambitious.android.kuraban.core.domain.model.StockStatus
 import net.ambitious.android.kuraban.core.domain.repository.FakeItemRepository
 import net.ambitious.android.kuraban.core.domain.usecase.GetItemsUseCase
 import net.ambitious.android.kuraban.core.domain.usecase.SetStockStatusUseCase
+import net.ambitious.android.kuraban.feature.items.MainDispatcherRule
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

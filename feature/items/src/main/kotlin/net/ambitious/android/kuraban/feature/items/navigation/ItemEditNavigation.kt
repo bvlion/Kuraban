@@ -4,7 +4,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import kotlinx.serialization.Serializable
-import net.ambitious.android.kuraban.feature.items.ItemEditRoute
+import net.ambitious.android.kuraban.feature.items.edit.ItemEditRoute
 
 /** 商品を編集する画面の行き先。 */
 @Serializable

@@ -9,6 +9,7 @@
 - `core:domain` は純粋なKotlin。Androidへの依存を入れない
 - `app` だけはDIのために各モジュールを参照してよい
 - feature同士は依存させない。画面遷移は `app` で組み立てる
+- featureの中は画面ごとのパッケージ（`list` / `registration` / `edit`）に分ける。複数の画面で使う部品は `component`、行き先の定義は `navigation` に置く。テストも同じ構成にし、テスト全体で使う道具はfeatureの直下に置く
 
 ## 設計ルール
 

@@ -1,4 +1,4 @@
-package net.ambitious.android.kuraban.feature.items
+package net.ambitious.android.kuraban.feature.items.edit
 
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -19,6 +19,10 @@ import net.ambitious.android.kuraban.core.domain.model.Item
 import net.ambitious.android.kuraban.core.domain.model.StockStatus
 import net.ambitious.android.kuraban.core.domain.model.isValidItemName
 import net.ambitious.android.kuraban.core.ui.theme.KurabanTheme
+import net.ambitious.android.kuraban.feature.items.R
+import net.ambitious.android.kuraban.feature.items.component.ItemFormButtons
+import net.ambitious.android.kuraban.feature.items.component.ItemFormLayout
+import net.ambitious.android.kuraban.feature.items.component.ItemTextFields
 
 @Composable
 internal fun ItemEditRoute(
