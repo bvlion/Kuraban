@@ -16,4 +16,7 @@ interface ItemRepository {
 
   /** 指定した商品のストックの有無を書き換える。該当する商品がなければ何もしない。 */
   suspend fun setStockStatus(itemId: String, status: StockStatus)
+
+  /** 指定した商品を削除する。該当する商品がなければ何もしない。 */
+  suspend fun deleteItem(itemId: String)
 }

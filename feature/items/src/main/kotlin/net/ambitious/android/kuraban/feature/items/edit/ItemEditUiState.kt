@@ -8,18 +8,22 @@ sealed interface ItemEditUiState {
   /** @property originalItem 編集を始めた時点の商品。入力欄の初期値にする。 */
   data class Success(
     val originalItem: Item,
-    val saveStatus: SaveStatus,
+    val editStatus: EditStatus,
   ) : ItemEditUiState
 
   /** 編集する商品がなく、画面を閉じるしかない。 */
   data object ItemNotFound : ItemEditUiState
 }
 
-/** 編集した内容の保存の進み具合。 */
-enum class SaveStatus {
+/** 入力を受け付けているか、保存や削除がどこまで進んだか。 */
+enum class EditStatus {
   EDITING,
   SAVING,
 
   /** 保存が終わり、画面を閉じてよい。 */
   SAVED,
+  DELETING,
+
+  /** 削除が終わり、画面を閉じてよい。 */
+  DELETED,
 }

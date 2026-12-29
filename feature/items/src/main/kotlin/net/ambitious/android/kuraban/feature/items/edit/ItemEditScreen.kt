@@ -35,22 +35,25 @@ internal fun ItemEditRoute(
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
   val shouldClose = when (val state = uiState) {
     ItemEditUiState.Loading -> false
-    // 保存が終わってから閉じる。先に閉じると ViewModel が破棄され、保存が中断されることがある
-    is ItemEditUiState.Success -> state.saveStatus == SaveStatus.SAVED
+    // 保存や削除が終わってから閉じる。先に閉じると ViewModel が破棄され、中断されることがある
+    is ItemEditUiState.Success ->
+      state.editStatus == EditStatus.SAVED || state.editStatus == EditStatus.DELETED
     ItemEditUiState.ItemNotFound -> true
   }
   LaunchedEffect(shouldClose) {
     if (shouldClose) onClose()
   }
   val lifecycleOwner = LocalLifecycleOwner.current
+  // 閉じ始めても遷移が終わるまではボタンを押せる。
+  // キャンセルや戻るの後に保存や削除がされないように、表示中だけ受け付ける
+  val isResumed = { lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) }
   ItemEditScreen(
     uiState = uiState,
     onSave = { name, purchasePlace ->
-      // 閉じ始めても遷移が終わるまではボタンを押せる。
-      // キャンセルや戻るの後に保存されないように、表示中だけ受け付ける
-      if (lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
-        viewModel.updateItem(name, purchasePlace)
-      }
+      if (isResumed()) viewModel.updateItem(name, purchasePlace)
+    },
+    onDelete = {
+      if (isResumed()) viewModel.deleteItem()
     },
     onCancelClick = onClose,
   )
@@ -61,6 +64,7 @@ internal fun ItemEditRoute(
 internal fun ItemEditScreen(
   uiState: ItemEditUiState,
   onSave: (name: String, purchasePlace: String) -> Unit,
+  onDelete: () -> Unit,
   onCancelClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -72,6 +76,7 @@ internal fun ItemEditScreen(
       is ItemEditUiState.Success -> ItemEditForm(
         uiState = uiState,
         onSave = onSave,
+        onDelete = onDelete,
         onCancelClick = onCancelClick,
       )
       // すぐに閉じるので何も出さない
@@ -84,6 +89,7 @@ internal fun ItemEditScreen(
 private fun ColumnScope.ItemEditForm(
   uiState: ItemEditUiState.Success,
   onSave: (name: String, purchasePlace: String) -> Unit,
+  onDelete: () -> Unit,
   onCancelClick: () -> Unit,
 ) {
   // 入力中の値はこの画面の中だけで使うので、ViewModel には持たせない。
@@ -92,8 +98,8 @@ private fun ColumnScope.ItemEditForm(
   val purchasePlaceState =
     rememberTextFieldState(initialText = uiState.originalItem.purchasePlace.orEmpty())
 
-  val canSave =
-    uiState.saveStatus == SaveStatus.EDITING && isValidItemName(nameState.text.toString())
+  val isEditing = uiState.editStatus == EditStatus.EDITING
+  val canSave = isEditing && isValidItemName(nameState.text.toString())
   val submit = {
     if (canSave) {
       onSave(nameState.text.toString(), purchasePlaceState.text.toString())
@@ -111,6 +117,11 @@ private fun ColumnScope.ItemEditForm(
     onSubmitClick = submit,
     onCancelClick = onCancelClick,
   )
+  ItemDeleteButton(
+    itemName = uiState.originalItem.name,
+    enabled = isEditing,
+    onDelete = onDelete,
+  )
 }
 
 @Preview
@@ -125,9 +136,10 @@ private fun ItemEditScreenPreview() {
           purchasePlace = "スーパー",
           stockStatus = StockStatus.IN_STOCK,
         ),
-        saveStatus = SaveStatus.EDITING,
+        editStatus = EditStatus.EDITING,
       ),
       onSave = { _, _ -> },
+      onDelete = {},
       onCancelClick = {},
     )
   }

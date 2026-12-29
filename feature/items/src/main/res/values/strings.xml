@@ -17,4 +17,8 @@
   <string name="item_registration_stock_status_label">ストック</string>
   <string name="item_registration_register">登録</string>
   <string name="item_edit_save">保存</string>
+  <string name="item_edit_delete">削除</string>
+  <string name="item_delete_dialog_title">商品を削除しますか？</string>
+  <!-- 1つ目は商品名 -->
+  <string name="item_delete_dialog_message">「%1$s」を削除します。元に戻せません。</string>
 </resources>

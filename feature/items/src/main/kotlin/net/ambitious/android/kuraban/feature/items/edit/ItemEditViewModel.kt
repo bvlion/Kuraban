@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import net.ambitious.android.kuraban.core.domain.usecase.DeleteItemUseCase
 import net.ambitious.android.kuraban.core.domain.usecase.GetItemUseCase
 import net.ambitious.android.kuraban.core.domain.usecase.UpdateItemUseCase
 
@@ -19,6 +20,7 @@ class ItemEditViewModel @AssistedInject constructor(
   @Assisted private val itemId: String,
   getItemUseCase: GetItemUseCase,
   private val updateItemUseCase: UpdateItemUseCase,
+  private val deleteItemUseCase: DeleteItemUseCase,
 ) : ViewModel() {
 
   @AssistedFactory
@@ -36,19 +38,31 @@ class ItemEditViewModel @AssistedInject constructor(
       mutableUiState.value = if (item == null) {
         ItemEditUiState.ItemNotFound
       } else {
-        ItemEditUiState.Success(originalItem = item, saveStatus = SaveStatus.EDITING)
+        ItemEditUiState.Success(originalItem = item, editStatus = EditStatus.EDITING)
       }
     }
   }
 
   fun updateItem(name: String, purchasePlace: String) {
-    val successState = mutableUiState.value as? ItemEditUiState.Success ?: return
-    // ボタンの連打などで、2回保存しないようにする
-    if (successState.saveStatus != SaveStatus.EDITING) return
-    mutableUiState.value = successState.copy(saveStatus = SaveStatus.SAVING)
-    viewModelScope.launch {
+    writeOnce(inProgress = EditStatus.SAVING, finished = EditStatus.SAVED) {
       updateItemUseCase(itemId = itemId, name = name, purchasePlace = purchasePlace)
-      mutableUiState.value = successState.copy(saveStatus = SaveStatus.SAVED)
+    }
+  }
+
+  fun deleteItem() {
+    writeOnce(inProgress = EditStatus.DELETING, finished = EditStatus.DELETED) {
+      deleteItemUseCase(itemId)
+    }
+  }
+
+  /** 保存と削除は、合わせて1回だけ実行する。ボタンの連打などで重ならないようにする。 */
+  private fun writeOnce(inProgress: EditStatus, finished: EditStatus, write: suspend () -> Unit) {
+    val successState = mutableUiState.value as? ItemEditUiState.Success ?: return
+    if (successState.editStatus != EditStatus.EDITING) return
+    mutableUiState.value = successState.copy(editStatus = inProgress)
+    viewModelScope.launch {
+      write()
+      mutableUiState.value = successState.copy(editStatus = finished)
     }
   }
 }

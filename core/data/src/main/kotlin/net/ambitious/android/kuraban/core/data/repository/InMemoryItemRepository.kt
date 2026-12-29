@@ -41,4 +41,8 @@ internal class InMemoryItemRepository @Inject constructor() : ItemRepository {
       currentItems.map { item -> if (item.id == itemId) item.copy(stockStatus = status) else item }
     }
   }
+
+  override suspend fun deleteItem(itemId: String) {
+    items.update { currentItems -> currentItems.filterNot { it.id == itemId } }
+  }
 }

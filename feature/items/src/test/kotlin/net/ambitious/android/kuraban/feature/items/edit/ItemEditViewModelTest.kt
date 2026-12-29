@@ -8,6 +8,7 @@ import kotlinx.coroutines.test.runTest
 import net.ambitious.android.kuraban.core.domain.model.Item
 import net.ambitious.android.kuraban.core.domain.model.StockStatus
 import net.ambitious.android.kuraban.core.domain.repository.FakeItemRepository
+import net.ambitious.android.kuraban.core.domain.usecase.DeleteItemUseCase
 import net.ambitious.android.kuraban.core.domain.usecase.GetItemUseCase
 import net.ambitious.android.kuraban.core.domain.usecase.UpdateItemUseCase
 import net.ambitious.android.kuraban.feature.items.MainDispatcherRule
@@ -30,10 +31,11 @@ class ItemEditViewModelTest {
       itemId = itemId,
       getItemUseCase = GetItemUseCase(repository),
       updateItemUseCase = UpdateItemUseCase(repository),
+      deleteItemUseCase = DeleteItemUseCase(repository),
     )
 
-  private fun successState(saveStatus: SaveStatus) =
-    ItemEditUiState.Success(originalItem = milk, saveStatus = saveStatus)
+  private fun successState(editStatus: EditStatus) =
+    ItemEditUiState.Success(originalItem = milk, editStatus = editStatus)
 
   @Test
   fun loadsTheItemToEdit() = runTest {
@@ -42,7 +44,7 @@ class ItemEditViewModelTest {
 
     advanceUntilIdle()
 
-    assertEquals(successState(SaveStatus.EDITING), viewModel.uiState.value)
+    assertEquals(successState(EditStatus.EDITING), viewModel.uiState.value)
   }
 
   @Test
@@ -60,11 +62,11 @@ class ItemEditViewModelTest {
     advanceUntilIdle()
 
     viewModel.updateItem(name = "低脂肪乳", purchasePlace = "")
-    assertEquals(successState(SaveStatus.SAVING), viewModel.uiState.value)
+    assertEquals(successState(EditStatus.SAVING), viewModel.uiState.value)
 
     advanceUntilIdle()
 
-    assertEquals(successState(SaveStatus.SAVED), viewModel.uiState.value)
+    assertEquals(successState(EditStatus.SAVED), viewModel.uiState.value)
     assertEquals(
       listOf(milk.copy(name = "低脂肪乳", purchasePlace = null)),
       repository.allItems.first(),
@@ -83,6 +85,55 @@ class ItemEditViewModelTest {
     advanceUntilIdle()
 
     assertEquals(listOf(milk.copy(name = "低脂肪乳")), repository.allItems.first())
+  }
+
+  @Test
+  fun becomesDeletedAfterTheItemIsDeleted() = runTest {
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+
+    viewModel.deleteItem()
+    assertEquals(successState(EditStatus.DELETING), viewModel.uiState.value)
+
+    advanceUntilIdle()
+
+    assertEquals(successState(EditStatus.DELETED), viewModel.uiState.value)
+    assertEquals(emptyList<Item>(), repository.allItems.first())
+  }
+
+  @Test
+  fun ignoresDeleteWhileSaving() = runTest {
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+
+    viewModel.updateItem(name = "低脂肪乳", purchasePlace = "スーパー")
+    viewModel.deleteItem()
+    advanceUntilIdle()
+
+    assertEquals(successState(EditStatus.SAVED), viewModel.uiState.value)
+    assertEquals(listOf(milk.copy(name = "低脂肪乳")), repository.allItems.first())
+  }
+
+  @Test
+  fun ignoresUpdateWhileDeleting() = runTest {
+    val viewModel = createViewModel()
+    advanceUntilIdle()
+
+    viewModel.deleteItem()
+    viewModel.updateItem(name = "低脂肪乳", purchasePlace = "スーパー")
+    advanceUntilIdle()
+
+    assertEquals(successState(EditStatus.DELETED), viewModel.uiState.value)
+  }
+
+  @Test
+  fun ignoresDeleteBeforeTheItemIsLoaded() = runTest {
+    val viewModel = createViewModel()
+
+    viewModel.deleteItem()
+    advanceUntilIdle()
+
+    assertEquals(listOf(milk), repository.allItems.first())
   }
 
   @Test
