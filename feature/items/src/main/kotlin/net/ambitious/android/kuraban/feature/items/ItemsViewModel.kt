@@ -37,10 +37,7 @@ class ItemsViewModel @Inject constructor(
     }
     .stateIn(
       scope = viewModelScope,
-      // 画面の回転などで購読が一瞬途切れても、データを読み直さないための猶予。
-      // 5秒は Android 公式のガイドやサンプルが使う慣習値。この長さである理由は公式ガイドに書かれていない
-      // https://developer.android.com/topic/libraries/architecture/coroutines
-      started = SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000),
+      started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
       initialValue = ItemsUiState.Loading,
     )
 
@@ -56,5 +53,10 @@ class ItemsViewModel @Inject constructor(
 
   internal companion object {
     const val SELECTED_FILTER_KEY = "selectedFilter"
+
+    // 画面の回転などで購読が一瞬途切れても、データを読み直さないための猶予。
+    // 5秒は Android 公式のガイドやサンプルが使う慣習値。この長さである理由は公式ガイドに書かれていない
+    // https://developer.android.com/topic/libraries/architecture/coroutines
+    private const val STOP_TIMEOUT_MILLIS = 5_000L
   }
 }
