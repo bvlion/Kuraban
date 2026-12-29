@@ -71,7 +71,7 @@ internal fun ItemRegistrationScreen(
   modifier: Modifier = Modifier,
 ) {
   // 入力中の値はこの画面の中だけで使うので、ViewModel には持たせない。
-  // どれも保存される状態なので、画面の回転やプロセスの再生成をまたいで残る
+  // 入力値と選択は、画面の回転やプロセスの再生成の後も残る
   val nameState = rememberTextFieldState()
   val purchasePlaceState = rememberTextFieldState()
   var selectedStockStatus by rememberSaveable { mutableStateOf(StockStatus.IN_STOCK) }
@@ -113,7 +113,7 @@ internal fun ItemRegistrationScreen(
       )
       RegistrationButtons(
         canRegister = canRegister,
-        onRegister = submit,
+        onRegisterClick = submit,
         onCancelClick = onCancelClick,
       )
     }
@@ -145,7 +145,7 @@ private fun StockStatusField(
 @Composable
 private fun RegistrationButtons(
   canRegister: Boolean,
-  onRegister: () -> Unit,
+  onRegisterClick: () -> Unit,
   onCancelClick: () -> Unit,
 ) {
   Row(
@@ -155,7 +155,7 @@ private fun RegistrationButtons(
     TextButton(onClick = onCancelClick, shapes = ButtonDefaults.shapes()) {
       Text(stringResource(R.string.item_registration_cancel))
     }
-    Button(onClick = onRegister, shapes = ButtonDefaults.shapes(), enabled = canRegister) {
+    Button(onClick = onRegisterClick, shapes = ButtonDefaults.shapes(), enabled = canRegister) {
       Text(stringResource(R.string.item_registration_register))
     }
   }
