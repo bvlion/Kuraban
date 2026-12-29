@@ -11,6 +11,7 @@ import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 
@@ -19,6 +20,7 @@ import androidx.compose.ui.semantics.semantics
  *
  * @param options 先頭から順にボタンとして並べる。
  * @param onOptionSelect 押されたボタンの選択肢を渡す。選択中のボタンを押したときも呼ぶ。
+ * @param optionContentDescription 読み上げに使う文言。表示の文字だけで通じるなら指定しない。
  */
 @Composable
 internal fun <T> SingleChoiceButtonGroup(
@@ -26,6 +28,7 @@ internal fun <T> SingleChoiceButtonGroup(
   selectedOption: T,
   onOptionSelect: (T) -> Unit,
   optionLabel: @Composable (T) -> String,
+  optionContentDescription: @Composable (T) -> String = optionLabel,
   optionColors: @Composable (T) -> ToggleButtonColors = { ToggleButtonDefaults.colors() },
 ) {
   Row(
@@ -45,7 +48,12 @@ internal fun <T> SingleChoiceButtonGroup(
         colors = optionColors(option),
         modifier = Modifier.semantics { role = Role.RadioButton },
       ) {
-        Text(optionLabel(option))
+        val description = optionContentDescription(option)
+        Text(
+          text = optionLabel(option),
+          // 読み上げの文言は文字の側に付ける。ボタンの側に付けると表示の文字も続けて読まれる
+          modifier = Modifier.semantics { contentDescription = description },
+        )
       }
     }
   }

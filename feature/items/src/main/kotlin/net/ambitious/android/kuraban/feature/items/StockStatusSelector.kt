@@ -9,6 +9,7 @@ import net.ambitious.android.kuraban.core.domain.model.StockStatus
 /** 商品1件の「あり」「なし」を選ぶボタン。 */
 @Composable
 internal fun StockStatusSelector(
+  itemName: String,
   selectedStatus: StockStatus,
   onStatusSelect: (StockStatus) -> Unit,
 ) {
@@ -17,12 +18,13 @@ internal fun StockStatusSelector(
     options = StockStatus.entries,
     selectedOption = selectedStatus,
     onOptionSelect = onStatusSelect,
-    optionLabel = { status ->
+    optionLabel = { status -> stockStatusLabel(status) },
+    // 読み上げで行のボタンだけをたどっても、どの商品のものか分かるようにする
+    optionContentDescription = { status ->
       stringResource(
-        when (status) {
-          StockStatus.IN_STOCK -> R.string.items_stock_status_in_stock
-          StockStatus.OUT_OF_STOCK -> R.string.items_stock_status_out_of_stock
-        },
+        R.string.items_stock_status_content_description,
+        itemName,
+        stockStatusLabel(status),
       )
     },
     optionColors = { status ->
@@ -40,3 +42,12 @@ internal fun StockStatusSelector(
     },
   )
 }
+
+@Composable
+private fun stockStatusLabel(status: StockStatus): String =
+  stringResource(
+    when (status) {
+      StockStatus.IN_STOCK -> R.string.items_stock_status_in_stock
+      StockStatus.OUT_OF_STOCK -> R.string.items_stock_status_out_of_stock
+    },
+  )

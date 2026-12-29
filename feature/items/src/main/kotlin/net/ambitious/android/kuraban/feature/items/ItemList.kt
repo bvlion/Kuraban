@@ -74,6 +74,7 @@ private fun ItemRow(
     supportingContent = { Text(item.purchasePlace) },
     trailingContent = {
       StockStatusSelector(
+        itemName = item.name,
         selectedStatus = item.stockStatus,
         onStatusSelect = onStockStatusSelect,
       )
