@@ -29,4 +29,5 @@
   <!-- 1つ目は商品名 -->
   <string name="item_share_again_dialog_message">「%1$s」は共有済みです。</string>
   <string name="item_share_again_dialog_confirm">共有</string>
+  <string name="item_share_again_dialog_clear_check">チェックを外す</string>
 </resources>

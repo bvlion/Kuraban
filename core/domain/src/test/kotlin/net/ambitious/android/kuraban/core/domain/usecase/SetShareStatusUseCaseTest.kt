@@ -27,4 +27,17 @@ class SetShareStatusUseCaseTest {
       repository.allItems.first(),
     )
   }
+
+  @Test
+  fun setsOnlyTheTargetItemToNotShared() = runTest {
+    repository.setShareStatus(targetItem.id, ShareStatus.SHARED)
+    repository.setShareStatus(otherItem.id, ShareStatus.SHARED)
+
+    setShareStatus(targetItem.id, ShareStatus.NOT_SHARED)
+
+    assertEquals(
+      listOf(targetItem, otherItem.copy(shareStatus = ShareStatus.SHARED)),
+      repository.allItems.first(),
+    )
+  }
 }

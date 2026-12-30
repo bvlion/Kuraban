@@ -3,6 +3,7 @@ package net.ambitious.android.kuraban.core.domain.usecase
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import net.ambitious.android.kuraban.core.domain.model.Item
+import net.ambitious.android.kuraban.core.domain.model.ShareStatus
 import net.ambitious.android.kuraban.core.domain.model.StockStatus
 import net.ambitious.android.kuraban.core.domain.repository.FakeItemRepository
 import org.junit.Assert.assertEquals
@@ -35,5 +36,58 @@ class SetStockStatusUseCaseTest {
       listOf(inStockItem, outOfStockItem.copy(stockStatus = StockStatus.IN_STOCK)),
       repository.allItems.first(),
     )
+  }
+
+  @Test
+  fun settingOutOfStockItemToInStockSetsOnlyTheTargetItemToNotShared() = runTest {
+    repository.setShareStatus(inStockItem.id, ShareStatus.SHARED)
+    repository.setShareStatus(outOfStockItem.id, ShareStatus.SHARED)
+
+    setStockStatus(outOfStockItem.id, StockStatus.IN_STOCK)
+
+    assertEquals(
+      listOf(
+        inStockItem.copy(shareStatus = ShareStatus.SHARED),
+        outOfStockItem.copy(stockStatus = StockStatus.IN_STOCK),
+      ),
+      repository.allItems.first(),
+    )
+  }
+
+  @Test
+  fun settingInStockItemToInStockKeepsTheItemShared() = runTest {
+    repository.setShareStatus(inStockItem.id, ShareStatus.SHARED)
+
+    setStockStatus(inStockItem.id, StockStatus.IN_STOCK)
+
+    assertEquals(
+      listOf(inStockItem.copy(shareStatus = ShareStatus.SHARED), outOfStockItem),
+      repository.allItems.first(),
+    )
+  }
+
+  @Test
+  fun settingToOutOfStockKeepsTheItemShared() = runTest {
+    repository.setShareStatus(inStockItem.id, ShareStatus.SHARED)
+
+    setStockStatus(inStockItem.id, StockStatus.OUT_OF_STOCK)
+
+    assertEquals(
+      listOf(
+        inStockItem.copy(
+          stockStatus = StockStatus.OUT_OF_STOCK,
+          shareStatus = ShareStatus.SHARED,
+        ),
+        outOfStockItem,
+      ),
+      repository.allItems.first(),
+    )
+  }
+
+  @Test
+  fun changesNothingWhenNoItemHasTheId() = runTest {
+    setStockStatus("unknown", StockStatus.IN_STOCK)
+
+    assertEquals(listOf(inStockItem, outOfStockItem), repository.allItems.first())
   }
 }
