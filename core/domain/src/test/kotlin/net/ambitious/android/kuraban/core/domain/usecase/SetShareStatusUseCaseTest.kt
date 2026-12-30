@@ -19,7 +19,7 @@ class SetShareStatusUseCaseTest {
   private val setShareStatus = SetShareStatusUseCase(repository)
 
   @Test
-  fun checksOnlyTheTargetItem() = runTest {
+  fun setsOnlyTheTargetItemToShared() = runTest {
     setShareStatus(targetItem.id, ShareStatus.SHARED)
 
     assertEquals(

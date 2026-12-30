@@ -109,7 +109,7 @@ class ItemsViewModelTest {
   }
 
   @Test
-  fun settingShareStatusChecksTheItem() = runTest {
+  fun settingShareStatusUpdatesTheItem() = runTest {
     val viewModel = createViewModel()
     keepCollectingUiState(viewModel)
 
