@@ -17,6 +17,9 @@ import androidx.compose.ui.unit.dp
 import net.ambitious.android.kuraban.core.domain.model.ShareStatus
 import net.ambitious.android.kuraban.feature.items.R
 
+// 一覧を見てすぐ分かるように、標準の大きいバッジ（16dp）より大きくする
+private val SHARED_BADGE_SIZE = 20.dp
+
 /**
  * 商品を買い物リストのアプリへ共有するボタン。
  * 共有済みの商品は、一覧を見てすぐ分かるようにチェックのバッジを重ねる。
@@ -59,17 +62,18 @@ internal fun ItemShareButton(
 private fun SharedBadge() {
   Badge(
     modifier = Modifier
-      // 標準の位置だと右に8dpはみ出して「あり」に接するので、その分を内側に寄せてボタンの右端にそろえる
-      .offset(x = (-8).dp)
-      // 標準の大きいバッジ（16dp）より大きくして、一覧を見てすぐ分かるようにする
-      .size(20.dp),
+      // 標準の位置はバッジの左端がボタンの右端の12dp内側で、はみ出した分が「あり」に接する。
+      // その分を内側に寄せて、右端をボタンにそろえる
+      .offset(x = 12.dp - SHARED_BADGE_SIZE)
+      .size(SHARED_BADGE_SIZE),
     containerColor = MaterialTheme.colorScheme.primary,
   ) {
     Icon(
       painter = painterResource(R.drawable.ic_check),
       // 共有済みであることはボタンの読み上げで伝える
       contentDescription = null,
-      modifier = Modifier.size(12.dp),
+      // Badge は中身の左右に4dpずつ余白を取る
+      modifier = Modifier.size(SHARED_BADGE_SIZE - 4.dp * 2),
     )
   }
 }
