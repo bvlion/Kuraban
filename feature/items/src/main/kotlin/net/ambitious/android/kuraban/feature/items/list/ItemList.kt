@@ -87,12 +87,21 @@ private fun ItemRow(
     shapes = shapes,
     // action を null にすると、行を押す操作はそのままで読み上げの説明だけが付く
     modifier = Modifier.semantics { onClick(label = rowClickLabel, action = null) },
-    supportingContent = itemSupportingContent(item.purchasePlace, item.shareStatus),
+    // 購入場所を決めていない商品は、空の行を残さず商品名だけにする
+    supportingContent = item.purchasePlace?.let { purchasePlace -> { Text(purchasePlace) } },
     trailingContent = {
-      Row(verticalAlignment = Alignment.CenterVertically) {
+      Row(
+        // 塗りつぶしのチェックが「あり」にくっつかないように離す
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
         // 買い物リストへ送るのは切らした商品なので、「なし」の行にだけ出す
         if (item.stockStatus == StockStatus.OUT_OF_STOCK) {
-          ItemShareButton(itemName = item.name, onClick = onShareClick)
+          ItemShareButton(
+            itemName = item.name,
+            shareStatus = item.shareStatus,
+            onClick = onShareClick,
+          )
         }
         StockStatusSelector(
           // 読み上げで行のボタンだけをたどっても、どの商品のものか分かるようにする

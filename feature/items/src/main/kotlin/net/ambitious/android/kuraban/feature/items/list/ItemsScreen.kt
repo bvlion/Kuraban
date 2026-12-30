@@ -21,6 +21,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -48,8 +51,8 @@ internal fun ItemsRoute(
     onFilterSelect = viewModel::selectFilter,
     onStockStatusSelect = viewModel::setStockStatus,
     onItemClick = onItemClick,
-    onShareClick = { item ->
-      // 押した時点でチェックを付ける。共有先まで選んだかは確かめない
+    onShare = { item ->
+      // 共有シートを開く時点でチェックを付ける。共有先まで選んだかは確かめない
       viewModel.setShareStatus(item.id, ShareStatus.SHARED)
       context.shareText(item.name)
     },
@@ -64,7 +67,7 @@ internal fun ItemsScreen(
   onFilterSelect: (StockFilter) -> Unit,
   onStockStatusSelect: (itemId: String, status: StockStatus) -> Unit,
   onItemClick: (itemId: String) -> Unit,
-  onShareClick: (item: Item) -> Unit,
+  onShare: (item: Item) -> Unit,
   onAddItemClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -84,7 +87,7 @@ internal fun ItemsScreen(
         onFilterSelect = onFilterSelect,
         onStockStatusSelect = onStockStatusSelect,
         onItemClick = onItemClick,
-        onShareClick = onShareClick,
+        onShare = onShare,
         onAddItemClick = onAddItemClick,
       )
     }
@@ -97,9 +100,11 @@ private fun ItemsContent(
   onFilterSelect: (StockFilter) -> Unit,
   onStockStatusSelect: (itemId: String, status: StockStatus) -> Unit,
   onItemClick: (itemId: String) -> Unit,
-  onShareClick: (item: Item) -> Unit,
+  onShare: (item: Item) -> Unit,
   onAddItemClick: () -> Unit,
 ) {
+  // もう一度共有するか確認している商品。行の中に持つと、行が画面の外に出たときに確認が消える
+  var itemIdToShareAgain by rememberSaveable { mutableStateOf<String?>(null) }
   Box(modifier = Modifier.fillMaxSize()) {
     if (uiState.filteredItems.isEmpty()) {
       EmptyMessage(
@@ -114,7 +119,12 @@ private fun ItemsContent(
           items = uiState.filteredItems,
           onStockStatusSelect = onStockStatusSelect,
           onItemClick = onItemClick,
-          onShareClick = onShareClick,
+          onShareClick = { item ->
+            when (item.shareStatus) {
+              ShareStatus.NOT_SHARED -> onShare(item)
+              ShareStatus.SHARED -> itemIdToShareAgain = item.id
+            }
+          },
         )
       }
     }
@@ -131,6 +141,18 @@ private fun ItemsContent(
           WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
         )
         .padding(bottom = FloatingToolbarDefaults.ScreenOffset),
+    )
+  }
+
+  val itemToShareAgain = uiState.filteredItems.find { it.id == itemIdToShareAgain }
+  if (itemToShareAgain != null) {
+    ShareAgainDialog(
+      itemName = itemToShareAgain.name,
+      onConfirmClick = {
+        itemIdToShareAgain = null
+        onShare(itemToShareAgain)
+      },
+      onDismiss = { itemIdToShareAgain = null },
     )
   }
 }
@@ -189,7 +211,7 @@ private fun ItemsScreenPreview() {
       onFilterSelect = {},
       onStockStatusSelect = { _, _ -> },
       onItemClick = {},
-      onShareClick = {},
+      onShare = {},
       onAddItemClick = {},
     )
   }
