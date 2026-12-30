@@ -16,18 +16,25 @@ import androidx.compose.ui.unit.dp
 import net.ambitious.android.kuraban.core.domain.model.ShareStatus
 import net.ambitious.android.kuraban.feature.items.R
 
-/** 一覧の行で商品名の下に出す、購入場所と共有のチェック。 */
-@Composable
-internal fun ItemDetails(
+/**
+ * 一覧の行で商品名の下に出す、購入場所と共有のチェック。
+ *
+ * @return どちらもない商品は null。空の行を残さず商品名だけにする。
+ */
+internal fun itemSupportingContent(
   purchasePlace: String?,
   shareStatus: ShareStatus,
-) {
-  Column {
-    if (purchasePlace != null) {
-      Text(purchasePlace)
-    }
-    if (shareStatus == ShareStatus.SHARED) {
-      SharedCheck()
+): (@Composable () -> Unit)? {
+  val isShared = shareStatus == ShareStatus.SHARED
+  if (purchasePlace == null && !isShared) return null
+  return {
+    Column {
+      if (purchasePlace != null) {
+        Text(purchasePlace)
+      }
+      if (isShared) {
+        SharedCheck()
+      }
     }
   }
 }

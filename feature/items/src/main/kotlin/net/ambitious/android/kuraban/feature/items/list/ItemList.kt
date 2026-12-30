@@ -25,7 +25,6 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import net.ambitious.android.kuraban.core.domain.model.Item
-import net.ambitious.android.kuraban.core.domain.model.ShareStatus
 import net.ambitious.android.kuraban.core.domain.model.StockStatus
 import net.ambitious.android.kuraban.feature.items.R
 import net.ambitious.android.kuraban.feature.items.component.StockStatusSelector
@@ -88,12 +87,7 @@ private fun ItemRow(
     shapes = shapes,
     // action を null にすると、行を押す操作はそのままで読み上げの説明だけが付く
     modifier = Modifier.semantics { onClick(label = rowClickLabel, action = null) },
-    // 購入場所も共有のチェックもない商品は、空の行を残さず商品名だけにする
-    supportingContent = if (item.purchasePlace != null || item.shareStatus == ShareStatus.SHARED) {
-      { ItemDetails(purchasePlace = item.purchasePlace, shareStatus = item.shareStatus) }
-    } else {
-      null
-    },
+    supportingContent = itemSupportingContent(item.purchasePlace, item.shareStatus),
     trailingContent = {
       Row(verticalAlignment = Alignment.CenterVertically) {
         // 買い物リストへ送るのは切らした商品なので、「なし」の行にだけ出す
