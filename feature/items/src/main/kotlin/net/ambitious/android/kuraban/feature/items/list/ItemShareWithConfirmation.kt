@@ -18,13 +18,13 @@ import net.ambitious.android.kuraban.feature.items.component.isResumed
 
 /**
  * 共有ボタンの押下を受け付ける。共有していない商品はすぐに [onShare] を呼び、
- * 共有済みの商品は、もう一度共有するか確認してから呼ぶ。
+ * 共有済みの商品は、もう一度共有するか確認してから呼ぶ。買い物リストにうっかり重ねて入れないようにするため。
  *
  * @param items 画面に並べている商品。
  * @param content 共有ボタンのある一覧。ボタンの押下は、引数の関数に渡す。
  */
 @Composable
-internal fun ItemShareAgainConfirmation(
+internal fun ItemShareWithConfirmation(
   items: List<Item>,
   onShare: (item: Item) -> Unit,
   content: @Composable (onShareClick: (item: Item) -> Unit) -> Unit,
