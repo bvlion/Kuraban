@@ -10,7 +10,7 @@ import net.ambitious.android.kuraban.feature.items.R
 
 /** 共有済みの商品をもう一度共有するか確認する。買い物リストにうっかり重ねて入れないようにする。 */
 @Composable
-internal fun ShareAgainDialog(
+internal fun ItemShareAgainConfirmationDialog(
   itemName: String,
   onConfirmClick: () -> Unit,
   onDismiss: () -> Unit,

@@ -30,6 +30,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import net.ambitious.android.kuraban.core.domain.model.Item
 import net.ambitious.android.kuraban.core.domain.model.ShareStatus
@@ -37,6 +38,7 @@ import net.ambitious.android.kuraban.core.domain.model.StockFilter
 import net.ambitious.android.kuraban.core.domain.model.StockStatus
 import net.ambitious.android.kuraban.core.ui.theme.KurabanTheme
 import net.ambitious.android.kuraban.feature.items.R
+import net.ambitious.android.kuraban.feature.items.component.isResumed
 
 @Composable
 internal fun ItemsRoute(
@@ -105,6 +107,7 @@ private fun ItemsContent(
 ) {
   // もう一度共有するか確認している商品。行の中に持つと、行が画面の外に出たときに確認が消える
   var itemIdToShareAgain by rememberSaveable { mutableStateOf<String?>(null) }
+  val lifecycleOwner = LocalLifecycleOwner.current
   Box(modifier = Modifier.fillMaxSize()) {
     if (uiState.filteredItems.isEmpty()) {
       EmptyMessage(
@@ -120,9 +123,12 @@ private fun ItemsContent(
           onStockStatusSelect = onStockStatusSelect,
           onItemClick = onItemClick,
           onShareClick = { item ->
-            when (item.shareStatus) {
-              ShareStatus.NOT_SHARED -> onShare(item)
-              ShareStatus.SHARED -> itemIdToShareAgain = item.id
+            // 共有シートが出るまでの間も押せる。裏に確認が出ないように、表示中だけ受け付ける
+            if (lifecycleOwner.isResumed()) {
+              when (item.shareStatus) {
+                ShareStatus.NOT_SHARED -> onShare(item)
+                ShareStatus.SHARED -> itemIdToShareAgain = item.id
+              }
             }
           },
         )
@@ -144,9 +150,12 @@ private fun ItemsContent(
     )
   }
 
-  val itemToShareAgain = uiState.filteredItems.find { it.id == itemIdToShareAgain }
+  // プロセスの再生成では id だけが残ることがあるので、共有済みの商品に限って確認を出す
+  val itemToShareAgain = uiState.filteredItems.find {
+    it.id == itemIdToShareAgain && it.shareStatus == ShareStatus.SHARED
+  }
   if (itemToShareAgain != null) {
-    ShareAgainDialog(
+    ItemShareAgainConfirmationDialog(
       itemName = itemToShareAgain.name,
       onConfirmClick = {
         itemIdToShareAgain = null

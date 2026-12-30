@@ -91,7 +91,8 @@ private fun ItemRow(
     supportingContent = item.purchasePlace?.let { purchasePlace -> { Text(purchasePlace) } },
     trailingContent = {
       Row(
-        // 塗りつぶしのチェックが「あり」にくっつかないように離す
+        // ListItem は行末の部品の最小タッチ領域を小さくするので、間は自分で空ける。
+        // 8dp は Android のアクセシビリティの指針にある、押せる部品どうしの間隔の目安
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
       ) {

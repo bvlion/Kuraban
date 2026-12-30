@@ -13,7 +13,7 @@
   <string name="items_edit_item">編集</string>
   <!-- 読み上げ用。共有ボタンがどの商品のものかを伝える。1つ目は商品名 -->
   <string name="items_share_item">%1$sを共有</string>
-  <!-- 読み上げ用。共有済みの商品のチェックボタン。1つ目は商品名 -->
+  <!-- 読み上げ用。共有済みの商品の共有ボタン。1つ目は商品名 -->
   <string name="items_share_item_again">%1$sは共有済み。もう一度共有</string>
   <string name="item_name_label">商品名</string>
   <string name="item_purchase_place_label">購入場所（任意）</string>
