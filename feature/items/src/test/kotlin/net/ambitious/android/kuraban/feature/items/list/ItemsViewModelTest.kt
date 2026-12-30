@@ -8,10 +8,12 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import net.ambitious.android.kuraban.core.domain.model.Item
+import net.ambitious.android.kuraban.core.domain.model.ShareStatus
 import net.ambitious.android.kuraban.core.domain.model.StockFilter
 import net.ambitious.android.kuraban.core.domain.model.StockStatus
 import net.ambitious.android.kuraban.core.domain.repository.FakeItemRepository
 import net.ambitious.android.kuraban.core.domain.usecase.GetItemsUseCase
+import net.ambitious.android.kuraban.core.domain.usecase.SetShareStatusUseCase
 import net.ambitious.android.kuraban.core.domain.usecase.SetStockStatusUseCase
 import net.ambitious.android.kuraban.feature.items.MainDispatcherRule
 import org.junit.Assert.assertEquals
@@ -34,6 +36,7 @@ class ItemsViewModelTest {
       savedStateHandle = savedStateHandle,
       getItemsUseCase = GetItemsUseCase(repository),
       setStockStatusUseCase = SetStockStatusUseCase(repository),
+      setShareStatusUseCase = SetShareStatusUseCase(repository),
     )
 
   // uiState は購読されている間だけ更新されるため、テストの終わりまで購読し続ける
@@ -98,6 +101,25 @@ class ItemsViewModelTest {
         filteredItems = listOf(
           inStockItem.copy(stockStatus = StockStatus.OUT_OF_STOCK),
           outOfStockItem,
+        ),
+        selectedFilter = StockFilter.ALL,
+      ),
+      viewModel.uiState.value,
+    )
+  }
+
+  @Test
+  fun settingShareStatusChecksTheItem() = runTest {
+    val viewModel = createViewModel()
+    keepCollectingUiState(viewModel)
+
+    viewModel.setShareStatus(outOfStockItem.id, ShareStatus.SHARED)
+
+    assertEquals(
+      ItemsUiState.Success(
+        filteredItems = listOf(
+          inStockItem,
+          outOfStockItem.copy(shareStatus = ShareStatus.SHARED),
         ),
         selectedFilter = StockFilter.ALL,
       ),

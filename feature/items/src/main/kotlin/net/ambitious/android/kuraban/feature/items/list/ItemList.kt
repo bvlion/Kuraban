@@ -2,6 +2,7 @@ package net.ambitious.android.kuraban.feature.items.list
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -24,6 +25,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import net.ambitious.android.kuraban.core.domain.model.Item
+import net.ambitious.android.kuraban.core.domain.model.ShareStatus
 import net.ambitious.android.kuraban.core.domain.model.StockStatus
 import net.ambitious.android.kuraban.feature.items.R
 import net.ambitious.android.kuraban.feature.items.component.StockStatusSelector
@@ -37,6 +39,7 @@ internal fun ItemList(
   items: List<Item>,
   onStockStatusSelect: (itemId: String, status: StockStatus) -> Unit,
   onItemClick: (itemId: String) -> Unit,
+  onShareClick: (item: Item) -> Unit,
 ) {
   LazyColumn(
     modifier = Modifier.fillMaxSize(),
@@ -50,6 +53,7 @@ internal fun ItemList(
         shapes = ListItemDefaults.segmentedShapes(index = index, count = items.size),
         onStockStatusSelect = { status -> onStockStatusSelect(item.id, status) },
         onRowClick = { onItemClick(item.id) },
+        onShareClick = { onShareClick(item) },
       )
     }
   }
@@ -76,6 +80,7 @@ private fun ItemRow(
   shapes: ListItemShapes,
   onStockStatusSelect: (StockStatus) -> Unit,
   onRowClick: () -> Unit,
+  onShareClick: () -> Unit,
 ) {
   val rowClickLabel = stringResource(R.string.items_edit_item)
   SegmentedListItem(
@@ -83,15 +88,25 @@ private fun ItemRow(
     shapes = shapes,
     // action を null にすると、行を押す操作はそのままで読み上げの説明だけが付く
     modifier = Modifier.semantics { onClick(label = rowClickLabel, action = null) },
-    // 購入場所を決めていない商品は、空の行を残さず商品名だけにする
-    supportingContent = item.purchasePlace?.let { purchasePlace -> { Text(purchasePlace) } },
+    // 購入場所も共有のチェックもない商品は、空の行を残さず商品名だけにする
+    supportingContent = if (item.purchasePlace != null || item.shareStatus == ShareStatus.SHARED) {
+      { ItemDetails(purchasePlace = item.purchasePlace, shareStatus = item.shareStatus) }
+    } else {
+      null
+    },
     trailingContent = {
-      StockStatusSelector(
-        // 読み上げで行のボタンだけをたどっても、どの商品のものか分かるようにする
-        contentDescriptionPrefix = item.name,
-        selectedStatus = item.stockStatus,
-        onStatusSelect = onStockStatusSelect,
-      )
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        // 買い物リストへ送るのは切らした商品なので、「なし」の行にだけ出す
+        if (item.stockStatus == StockStatus.OUT_OF_STOCK) {
+          ItemShareButton(itemName = item.name, onClick = onShareClick)
+        }
+        StockStatusSelector(
+          // 読み上げで行のボタンだけをたどっても、どの商品のものか分かるようにする
+          contentDescriptionPrefix = item.name,
+          selectedStatus = item.stockStatus,
+          onStatusSelect = onStockStatusSelect,
+        )
+      }
     },
     verticalAlignment = Alignment.CenterVertically,
     colors = itemRowColors(),

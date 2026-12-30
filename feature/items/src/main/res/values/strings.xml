@@ -11,6 +11,9 @@
   <string name="items_add_item">商品を登録</string>
   <!-- 読み上げ用。一覧の行を押すと何が起きるかを伝える -->
   <string name="items_edit_item">編集</string>
+  <!-- 読み上げ用。共有ボタンがどの商品のものかを伝える。1つ目は商品名 -->
+  <string name="items_share_item">%1$sを共有</string>
+  <string name="items_shared">共有済み</string>
   <string name="item_name_label">商品名</string>
   <string name="item_purchase_place_label">購入場所（任意）</string>
   <string name="item_form_cancel">キャンセル</string>
