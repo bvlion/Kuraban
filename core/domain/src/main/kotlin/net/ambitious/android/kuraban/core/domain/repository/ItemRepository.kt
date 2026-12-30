@@ -2,6 +2,7 @@ package net.ambitious.android.kuraban.core.domain.repository
 
 import kotlinx.coroutines.flow.Flow
 import net.ambitious.android.kuraban.core.domain.model.Item
+import net.ambitious.android.kuraban.core.domain.model.ShareStatus
 import net.ambitious.android.kuraban.core.domain.model.StockStatus
 
 interface ItemRepository {
@@ -16,6 +17,9 @@ interface ItemRepository {
 
   /** 指定した商品のストックの有無を書き換える。該当する商品がなければ何もしない。 */
   suspend fun setStockStatus(itemId: String, status: StockStatus)
+
+  /** 指定した商品の共有のチェックを書き換える。該当する商品がなければ何もしない。 */
+  suspend fun setShareStatus(itemId: String, status: ShareStatus)
 
   /** 指定した商品を削除する。該当する商品がなければ何もしない。 */
   suspend fun deleteItem(itemId: String)

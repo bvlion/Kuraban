@@ -12,9 +12,11 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import net.ambitious.android.kuraban.core.domain.model.ShareStatus
 import net.ambitious.android.kuraban.core.domain.model.StockFilter
 import net.ambitious.android.kuraban.core.domain.model.StockStatus
 import net.ambitious.android.kuraban.core.domain.usecase.GetItemsUseCase
+import net.ambitious.android.kuraban.core.domain.usecase.SetShareStatusUseCase
 import net.ambitious.android.kuraban.core.domain.usecase.SetStockStatusUseCase
 
 @HiltViewModel
@@ -22,6 +24,7 @@ class ItemsViewModel @Inject constructor(
   private val savedStateHandle: SavedStateHandle,
   getItemsUseCase: GetItemsUseCase,
   private val setStockStatusUseCase: SetStockStatusUseCase,
+  private val setShareStatusUseCase: SetShareStatusUseCase,
 ) : ViewModel() {
 
   // SavedStateHandle に置くことで、プロセスが再生成されても選んだ絞り込みが残る
@@ -48,6 +51,12 @@ class ItemsViewModel @Inject constructor(
   fun setStockStatus(itemId: String, status: StockStatus) {
     viewModelScope.launch {
       setStockStatusUseCase(itemId, status)
+    }
+  }
+
+  fun setShareStatus(itemId: String, status: ShareStatus) {
+    viewModelScope.launch {
+      setShareStatusUseCase(itemId, status)
     }
   }
 

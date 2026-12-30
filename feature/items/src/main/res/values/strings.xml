@@ -11,6 +11,10 @@
   <string name="items_add_item">商品を登録</string>
   <!-- 読み上げ用。一覧の行を押すと何が起きるかを伝える -->
   <string name="items_edit_item">編集</string>
+  <!-- 読み上げ用。共有ボタンがどの商品のものかを伝える。1つ目は商品名 -->
+  <string name="items_share_item">%1$sを共有</string>
+  <!-- 読み上げ用。共有済みの商品の共有ボタン。1つ目は商品名 -->
+  <string name="items_share_item_again">%1$sは共有済み。もう一度共有</string>
   <string name="item_name_label">商品名</string>
   <string name="item_purchase_place_label">購入場所（任意）</string>
   <string name="item_form_cancel">キャンセル</string>
@@ -21,4 +25,8 @@
   <string name="item_delete_dialog_title">商品を削除しますか？</string>
   <!-- 1つ目は商品名 -->
   <string name="item_delete_dialog_message">「%1$s」を削除します。元に戻せません。</string>
+  <string name="item_share_again_dialog_title">もう一度共有しますか？</string>
+  <!-- 1つ目は商品名 -->
+  <string name="item_share_again_dialog_message">「%1$s」は共有済みです。</string>
+  <string name="item_share_again_dialog_confirm">共有</string>
 </resources>

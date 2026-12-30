@@ -23,11 +23,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import net.ambitious.android.kuraban.core.domain.model.Item
+import net.ambitious.android.kuraban.core.domain.model.ShareStatus
 import net.ambitious.android.kuraban.core.domain.model.StockFilter
 import net.ambitious.android.kuraban.core.domain.model.StockStatus
 import net.ambitious.android.kuraban.core.ui.theme.KurabanTheme
@@ -40,11 +42,17 @@ internal fun ItemsRoute(
   viewModel: ItemsViewModel = hiltViewModel(),
 ) {
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+  val context = LocalContext.current
   ItemsScreen(
     uiState = uiState,
     onFilterSelect = viewModel::selectFilter,
     onStockStatusSelect = viewModel::setStockStatus,
     onItemClick = onItemClick,
+    onShare = { item ->
+      // 共有シートを開く時点でチェックを付ける。共有先まで選んだかは確かめない
+      viewModel.setShareStatus(item.id, ShareStatus.SHARED)
+      context.shareText(item.name)
+    },
     onAddItemClick = onAddItemClick,
   )
 }
@@ -56,6 +64,7 @@ internal fun ItemsScreen(
   onFilterSelect: (StockFilter) -> Unit,
   onStockStatusSelect: (itemId: String, status: StockStatus) -> Unit,
   onItemClick: (itemId: String) -> Unit,
+  onShare: (item: Item) -> Unit,
   onAddItemClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -75,6 +84,7 @@ internal fun ItemsScreen(
         onFilterSelect = onFilterSelect,
         onStockStatusSelect = onStockStatusSelect,
         onItemClick = onItemClick,
+        onShare = onShare,
         onAddItemClick = onAddItemClick,
       )
     }
@@ -87,6 +97,7 @@ private fun ItemsContent(
   onFilterSelect: (StockFilter) -> Unit,
   onStockStatusSelect: (itemId: String, status: StockStatus) -> Unit,
   onItemClick: (itemId: String) -> Unit,
+  onShare: (item: Item) -> Unit,
   onAddItemClick: () -> Unit,
 ) {
   Box(modifier = Modifier.fillMaxSize()) {
@@ -96,14 +107,17 @@ private fun ItemsContent(
         modifier = Modifier.align(Alignment.Center),
       )
     } else {
-      // 絞り込みを切り替えたら一覧を作り直して先頭から表示する。
-      // 作り直さないと直前に見ていた行の位置が保たれ、解除して増えた行が画面の上に隠れる
-      key(uiState.selectedFilter) {
-        ItemList(
-          items = uiState.filteredItems,
-          onStockStatusSelect = onStockStatusSelect,
-          onItemClick = onItemClick,
-        )
+      ItemShareWithConfirmation(items = uiState.filteredItems, onShare = onShare) { onShareClick ->
+        // 絞り込みを切り替えたら一覧を作り直して先頭から表示する。
+        // 作り直さないと直前に見ていた行の位置が保たれ、解除して増えた行が画面の上に隠れる
+        key(uiState.selectedFilter) {
+          ItemList(
+            items = uiState.filteredItems,
+            onStockStatusSelect = onStockStatusSelect,
+            onItemClick = onItemClick,
+            onShareClick = onShareClick,
+          )
+        }
       }
     }
 
@@ -169,6 +183,7 @@ private fun ItemsScreenPreview() {
             name = "単3電池",
             purchasePlace = "ホームセンター",
             stockStatus = StockStatus.OUT_OF_STOCK,
+            shareStatus = ShareStatus.SHARED,
           ),
         ),
         selectedFilter = StockFilter.ALL,
@@ -176,6 +191,7 @@ private fun ItemsScreenPreview() {
       onFilterSelect = {},
       onStockStatusSelect = { _, _ -> },
       onItemClick = {},
+      onShare = {},
       onAddItemClick = {},
     )
   }

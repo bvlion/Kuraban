@@ -2,6 +2,7 @@ package net.ambitious.android.kuraban.feature.items.list
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -37,6 +38,7 @@ internal fun ItemList(
   items: List<Item>,
   onStockStatusSelect: (itemId: String, status: StockStatus) -> Unit,
   onItemClick: (itemId: String) -> Unit,
+  onShareClick: (item: Item) -> Unit,
 ) {
   LazyColumn(
     modifier = Modifier.fillMaxSize(),
@@ -50,6 +52,7 @@ internal fun ItemList(
         shapes = ListItemDefaults.segmentedShapes(index = index, count = items.size),
         onStockStatusSelect = { status -> onStockStatusSelect(item.id, status) },
         onRowClick = { onItemClick(item.id) },
+        onShareClick = { onShareClick(item) },
       )
     }
   }
@@ -76,6 +79,7 @@ private fun ItemRow(
   shapes: ListItemShapes,
   onStockStatusSelect: (StockStatus) -> Unit,
   onRowClick: () -> Unit,
+  onShareClick: () -> Unit,
 ) {
   val rowClickLabel = stringResource(R.string.items_edit_item)
   SegmentedListItem(
@@ -86,12 +90,27 @@ private fun ItemRow(
     // 購入場所を決めていない商品は、空の行を残さず商品名だけにする
     supportingContent = item.purchasePlace?.let { purchasePlace -> { Text(purchasePlace) } },
     trailingContent = {
-      StockStatusSelector(
-        // 読み上げで行のボタンだけをたどっても、どの商品のものか分かるようにする
-        contentDescriptionPrefix = item.name,
-        selectedStatus = item.stockStatus,
-        onStatusSelect = onStockStatusSelect,
-      )
+      Row(
+        // ListItem は行末の部品の最小タッチ領域を小さくするので、間は自分で空ける。
+        // 8dp は Android のアクセシビリティの指針にある、押せる部品どうしの間隔の目安
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        // 買い物リストへ送るのは切らした商品なので、「なし」の行にだけ出す
+        if (item.stockStatus == StockStatus.OUT_OF_STOCK) {
+          ItemShareButton(
+            itemName = item.name,
+            shareStatus = item.shareStatus,
+            onClick = onShareClick,
+          )
+        }
+        StockStatusSelector(
+          // 読み上げで行のボタンだけをたどっても、どの商品のものか分かるようにする
+          contentDescriptionPrefix = item.name,
+          selectedStatus = item.stockStatus,
+          onStatusSelect = onStockStatusSelect,
+        )
+      }
     },
     verticalAlignment = Alignment.CenterVertically,
     colors = itemRowColors(),
