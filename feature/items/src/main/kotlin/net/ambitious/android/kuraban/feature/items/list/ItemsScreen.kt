@@ -53,7 +53,7 @@ internal fun ItemsRoute(
       viewModel.setShareStatus(item.id, ShareStatus.SHARED)
       context.shareText(item.name)
     },
-    onClearShareCheck = { item -> viewModel.setShareStatus(item.id, ShareStatus.NOT_SHARED) },
+    onClearShareCheck = { itemId -> viewModel.setShareStatus(itemId, ShareStatus.NOT_SHARED) },
     onAddItemClick = onAddItemClick,
   )
 }
@@ -66,7 +66,7 @@ internal fun ItemsScreen(
   onStockStatusSelect: (itemId: String, status: StockStatus) -> Unit,
   onItemClick: (itemId: String) -> Unit,
   onShare: (item: Item) -> Unit,
-  onClearShareCheck: (item: Item) -> Unit,
+  onClearShareCheck: (itemId: String) -> Unit,
   onAddItemClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -101,7 +101,7 @@ private fun ItemsContent(
   onStockStatusSelect: (itemId: String, status: StockStatus) -> Unit,
   onItemClick: (itemId: String) -> Unit,
   onShare: (item: Item) -> Unit,
-  onClearShareCheck: (item: Item) -> Unit,
+  onClearShareCheck: (itemId: String) -> Unit,
   onAddItemClick: () -> Unit,
 ) {
   Box(modifier = Modifier.fillMaxSize()) {

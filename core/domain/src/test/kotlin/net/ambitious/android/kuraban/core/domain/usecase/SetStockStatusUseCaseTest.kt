@@ -67,7 +67,7 @@ class SetStockStatusUseCaseTest {
   }
 
   @Test
-  fun settingToOutOfStockKeepsTheItemShared() = runTest {
+  fun settingInStockItemToOutOfStockKeepsTheItemShared() = runTest {
     repository.setShareStatus(inStockItem.id, ShareStatus.SHARED)
 
     setStockStatus(inStockItem.id, StockStatus.OUT_OF_STOCK)
