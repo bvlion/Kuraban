@@ -111,21 +111,17 @@ private fun ItemsContent(
         modifier = Modifier.align(Alignment.Center),
       )
     } else {
-      ItemShareWithConfirmation(
-        items = uiState.filteredItems,
-        onShare = onShare,
-        onClearShareCheck = onClearShareCheck,
-      ) { onShareClick ->
-        // 絞り込みを切り替えたら一覧を作り直して先頭から表示する。
-        // 作り直さないと直前に見ていた行の位置が保たれ、解除して増えた行が画面の上に隠れる
-        key(uiState.selectedFilter) {
-          ItemList(
-            items = uiState.filteredItems,
-            onStockStatusSelect = onStockStatusSelect,
-            onItemClick = onItemClick,
-            onShareClick = onShareClick,
-          )
-        }
+      val onShareClick =
+        rememberOnShareClick(onShare = onShare, onClearShareCheck = onClearShareCheck)
+      // 絞り込みを切り替えたら一覧を作り直して先頭から表示する。
+      // 作り直さないと直前に見ていた行の位置が保たれ、解除して増えた行が画面の上に隠れる
+      key(uiState.selectedFilter) {
+        ItemList(
+          items = uiState.filteredItems,
+          onStockStatusSelect = onStockStatusSelect,
+          onItemClick = onItemClick,
+          onShareClick = onShareClick,
+        )
       }
     }
 
