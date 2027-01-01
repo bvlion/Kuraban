@@ -39,7 +39,6 @@ class ItemsViewModelTest {
       setShareStatusUseCase = SetShareStatusUseCase(repository),
     )
 
-  // uiState は購読されている間だけ更新されるため、テストの終わりまで購読し続ける
   private fun TestScope.keepCollectingUiState(viewModel: ItemsViewModel) {
     backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
       viewModel.uiState.collect()

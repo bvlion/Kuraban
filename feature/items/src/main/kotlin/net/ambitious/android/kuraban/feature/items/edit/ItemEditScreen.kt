@@ -35,7 +35,7 @@ internal fun ItemEditRoute(
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
   val shouldClose = when (val state = uiState) {
     ItemEditUiState.Loading -> false
-    // 保存や削除が終わってから閉じる。先に閉じると ViewModel が破棄され、中断されることがある
+    // 先に閉じると ViewModel が破棄され、保存や削除が中断されることがある
     is ItemEditUiState.Success ->
       state.editStatus == EditStatus.SAVED || state.editStatus == EditStatus.DELETED
     ItemEditUiState.ItemNotFound -> true
@@ -46,8 +46,6 @@ internal fun ItemEditRoute(
   val lifecycleOwner = LocalLifecycleOwner.current
   ItemEditScreen(
     uiState = uiState,
-    // 閉じ始めても遷移が終わるまではボタンを押せる。
-    // キャンセルや戻るの後に保存や削除がされないように、表示中だけ受け付ける
     onSave = { name, purchasePlace ->
       if (lifecycleOwner.isResumed()) viewModel.updateItem(name, purchasePlace)
     },
@@ -78,7 +76,6 @@ internal fun ItemEditScreen(
         onDelete = onDelete,
         onCancelClick = onCancelClick,
       )
-      // すぐに閉じるので何も出さない
       ItemEditUiState.ItemNotFound -> Unit
     }
   }
@@ -91,8 +88,7 @@ private fun ColumnScope.ItemEditForm(
   onDelete: () -> Unit,
   onCancelClick: () -> Unit,
 ) {
-  // 入力中の値はこの画面の中だけで使うので、ViewModel には持たせない。
-  // 画面の回転やプロセスの再生成の後は、編集前の値ではなく入力中の値に戻る
+  // 入力中の値はこの画面でしか使わないので、ViewModel に持たせない
   val nameState = rememberTextFieldState(initialText = uiState.originalItem.name)
   val purchasePlaceState =
     rememberTextFieldState(initialText = uiState.originalItem.purchasePlace.orEmpty())

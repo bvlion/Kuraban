@@ -19,7 +19,6 @@ fun KurabanNavHost() {
   ) {
     itemsScreen(
       onAddItemClick = {
-        // 連打しても登録画面が重ならないようにする
         navController.navigate(ItemRegistrationDestination) { launchSingleTop = true }
       },
       onItemClick = { itemId ->
@@ -27,7 +26,6 @@ fun KurabanNavHost() {
       },
     )
     itemRegistrationScreen(
-      // 閉じる画面を型で指定するので、続けて呼ばれても一覧までは閉じない
       onClose = { navController.popBackStack<ItemRegistrationDestination>(inclusive = true) },
     )
     itemEditScreen(

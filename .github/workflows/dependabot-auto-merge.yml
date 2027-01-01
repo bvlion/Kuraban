@@ -4,14 +4,12 @@ on:
   pull_request_review:
     types: [submitted]
 
-# auto-merge を有効にするために書き込み権限が要る
 permissions:
   contents: write
   pull-requests: write
 
 jobs:
   dependabot-auto-merge:
-    # リポジトリの所有者が Dependabot の PR を Approve したときだけ動かす
     if: |
       github.event.pull_request.user.login == 'dependabot[bot]' &&
       github.event.review.state == 'approved' &&

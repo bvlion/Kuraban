@@ -11,7 +11,6 @@ import net.ambitious.android.kuraban.core.domain.repository.ItemRepository
 class GetItemsUseCase @Inject constructor(
   private val itemRepository: ItemRepository,
 ) {
-  /** [filter] に合う商品を流す。内容が変わるたびに流し直す。並び順はRepositoryのまま。 */
   operator fun invoke(filter: StockFilter): Flow<List<Item>> =
     itemRepository.allItems.map { allItems ->
       when (filter) {

@@ -33,7 +33,7 @@ class ItemEditViewModel @AssistedInject constructor(
 
   init {
     viewModelScope.launch {
-      // 入力欄の初期値にするだけなので、変化は追わずに最初の1回だけ読む
+      // 入力欄の初期値にするだけなので、変化は追わない
       val item = getItemUseCase(itemId).first()
       mutableUiState.value = if (item == null) {
         ItemEditUiState.ItemNotFound
@@ -55,7 +55,6 @@ class ItemEditViewModel @AssistedInject constructor(
     }
   }
 
-  /** 保存と削除は、合わせて1回だけ実行する。ボタンの連打などで重ならないようにする。 */
   private fun finishEditing(
     inProgress: EditStatus,
     finished: EditStatus,

@@ -10,12 +10,6 @@ import net.ambitious.android.kuraban.core.domain.repository.ItemRepository
 class AddItemUseCase @Inject constructor(
   private val itemRepository: ItemRepository,
 ) {
-  /**
-   * 入力された内容の商品を追加する。
-   *
-   * @param name 商品名。[isValidItemName] を満たす必要がある。[normalizeItemName] で整える。
-   * @param purchasePlace 購入場所。[normalizePurchasePlace] で整える。
-   */
   suspend operator fun invoke(name: String, purchasePlace: String, stockStatus: StockStatus) {
     require(isValidItemName(name)) { "商品名は必須" }
     itemRepository.addItem(

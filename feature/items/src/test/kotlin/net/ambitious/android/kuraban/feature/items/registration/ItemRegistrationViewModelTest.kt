@@ -16,7 +16,6 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ItemRegistrationViewModelTest {
-  // 登録中の状態を確かめられるように、advanceUntilIdle まで登録を進めないディスパッチャを使う
   @get:Rule
   val mainDispatcherRule = MainDispatcherRule(StandardTestDispatcher())
 

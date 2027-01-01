@@ -18,7 +18,6 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ItemEditViewModelTest {
-  // 読み込み中や保存中の状態を確かめられるように、advanceUntilIdle まで処理を進めないディスパッチャを使う
   @get:Rule
   val mainDispatcherRule = MainDispatcherRule(StandardTestDispatcher())
 

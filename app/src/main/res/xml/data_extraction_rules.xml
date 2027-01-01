@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- allowBackup=false と合わせて、何もバックアップ・移行しない -->
+<!-- allowBackup=false だけでは端末間の移行が止まらない端末があるので、ここでも除く -->
 <data-extraction-rules>
   <cloud-backup>
     <exclude domain="root" />

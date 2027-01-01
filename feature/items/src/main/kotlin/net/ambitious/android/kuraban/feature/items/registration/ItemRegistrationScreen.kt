@@ -34,7 +34,6 @@ internal fun ItemRegistrationRoute(
   viewModel: ItemRegistrationViewModel = hiltViewModel(),
 ) {
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-  // 登録が終わってから閉じる。先に閉じると ViewModel が破棄され、登録が中断されることがある
   LaunchedEffect(uiState) {
     if (uiState == ItemRegistrationUiState.Registered) onClose()
   }
@@ -42,8 +41,6 @@ internal fun ItemRegistrationRoute(
   ItemRegistrationScreen(
     uiState = uiState,
     onRegister = { name, purchasePlace, stockStatus ->
-      // 閉じ始めても遷移が終わるまではボタンを押せる。
-      // キャンセルや戻るの後に登録されないように、表示中だけ受け付ける
       if (lifecycleOwner.isResumed()) {
         viewModel.addItem(name, purchasePlace, stockStatus)
       }
@@ -59,8 +56,6 @@ internal fun ItemRegistrationScreen(
   onCancelClick: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  // 入力中の値はこの画面の中だけで使うので、ViewModel には持たせない。
-  // 入力値と選択は、画面の回転やプロセスの再生成の後も残る
   val nameState = rememberTextFieldState()
   val purchasePlaceState = rememberTextFieldState()
   var selectedStockStatus by rememberSaveable { mutableStateOf(StockStatus.IN_STOCK) }

@@ -27,7 +27,6 @@ class ItemsViewModel @Inject constructor(
   private val setShareStatusUseCase: SetShareStatusUseCase,
 ) : ViewModel() {
 
-  // SavedStateHandle に置くことで、プロセスが再生成されても選んだ絞り込みが残る
   private val selectedFilter =
     savedStateHandle.getStateFlow(SELECTED_FILTER_KEY, StockFilter.ALL)
 
@@ -63,8 +62,7 @@ class ItemsViewModel @Inject constructor(
   internal companion object {
     const val SELECTED_FILTER_KEY = "selectedFilter"
 
-    // 画面の回転などで購読が一瞬途切れても、データを読み直さないための猶予。
-    // 5秒は Android 公式のガイドやサンプルが使う慣習値。この長さである理由は公式ガイドに書かれていない
+    // 回転などで購読が一瞬途切れても読み直さない猶予。5秒は公式のガイドやサンプルの慣習値
     // https://developer.android.com/topic/libraries/architecture/coroutines
     private const val STOP_TIMEOUT_MILLIS = 5_000L
   }

@@ -43,7 +43,6 @@ dependencies {
   implementation(libs.kotlinx.serialization.core)
   implementation(libs.hilt.android)
   ksp(libs.hilt.compiler)
-  // Hilt 同梱版は Kotlin 2.5.0 のメタデータを読めないため上書きする
   ksp(libs.kotlin.metadata.jvm)
 
   testImplementation(testFixtures(project(":core:domain")))

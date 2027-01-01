@@ -12,7 +12,7 @@ import net.ambitious.android.kuraban.core.domain.model.ShareStatus
 import net.ambitious.android.kuraban.core.domain.model.StockStatus
 import net.ambitious.android.kuraban.core.domain.repository.ItemRepository
 
-/** メモリ上の仮実装。プロセスが終了すると初期データに戻る。 */
+/** 保存先ができるまでの仮実装。 */
 @Singleton
 internal class InMemoryItemRepository @Inject constructor() : ItemRepository {
   private val items = MutableStateFlow(SAMPLE_ITEMS)
@@ -30,26 +30,32 @@ internal class InMemoryItemRepository @Inject constructor() : ItemRepository {
   }
 
   override suspend fun updateItem(itemId: String, name: String, purchasePlace: String?) {
-    items.update { currentItems ->
-      currentItems.map { item ->
-        if (item.id == itemId) item.copy(name = name, purchasePlace = purchasePlace) else item
-      }
-    }
+    changeItem(itemId) { item -> item.copy(name = name, purchasePlace = purchasePlace) }
   }
 
   override suspend fun setStockStatus(itemId: String, status: StockStatus) {
-    items.update { currentItems ->
-      currentItems.map { item -> if (item.id == itemId) item.copy(stockStatus = status) else item }
-    }
+    changeItem(itemId) { item -> item.copy(stockStatus = status) }
   }
 
   override suspend fun setShareStatus(itemId: String, status: ShareStatus) {
-    items.update { currentItems ->
-      currentItems.map { item -> if (item.id == itemId) item.copy(shareStatus = status) else item }
-    }
+    changeItem(itemId) { item -> item.copy(shareStatus = status) }
+  }
+
+  override suspend fun setStockAndShareStatus(
+    itemId: String,
+    stockStatus: StockStatus,
+    shareStatus: ShareStatus,
+  ) {
+    changeItem(itemId) { item -> item.copy(stockStatus = stockStatus, shareStatus = shareStatus) }
   }
 
   override suspend fun deleteItem(itemId: String) {
     items.update { currentItems -> currentItems.filterNot { it.id == itemId } }
+  }
+
+  private fun changeItem(itemId: String, change: (Item) -> Item) {
+    items.update { currentItems ->
+      currentItems.map { item -> if (item.id == itemId) change(item) else item }
+    }
   }
 }

@@ -5,7 +5,6 @@ on:
   push:
     branches: [main]
 
-# ビルドして確かめるだけなので、読み取り以外の権限を渡さない
 permissions:
   contents: read
 

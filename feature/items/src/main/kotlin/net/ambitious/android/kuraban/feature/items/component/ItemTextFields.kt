@@ -20,11 +20,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import net.ambitious.android.kuraban.feature.items.R
 
-/**
- * 商品名と購入場所の入力欄。
- *
- * @param onInputDone 最後の欄でキーボードの完了が押されたときに呼ぶ。
- */
 @Composable
 internal fun ItemTextFields(
   nameState: TextFieldState,
@@ -33,8 +28,7 @@ internal fun ItemTextFields(
 ) {
   val nameFocusRequester = remember { FocusRequester() }
   var hasRequestedInitialFocus by rememberSaveable { mutableStateOf(false) }
-  // 画面を開いたらすぐに入力できるようにする。
-  // 回転などで画面を作り直したときは呼ばない。購入場所の入力中でも商品名の欄に移ってしまうため
+  // 最初の1回だけ。作り直すたびに呼ぶと、回転で購入場所の入力中でも商品名の欄に移る
   LaunchedEffect(Unit) {
     if (!hasRequestedInitialFocus) {
       nameFocusRequester.requestFocus()
