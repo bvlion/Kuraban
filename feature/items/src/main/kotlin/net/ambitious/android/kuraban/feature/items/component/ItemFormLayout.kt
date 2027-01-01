@@ -16,7 +16,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
-/** 商品の登録と編集で共通の、入力欄とボタンを縦に並べる画面の外枠。 */
 @Composable
 internal fun ItemFormLayout(
   modifier: Modifier = Modifier,
@@ -29,9 +28,8 @@ internal fun ItemFormLayout(
     Column(
       modifier = Modifier
         .fillMaxSize()
-        // ヘッダがないので、システムバーとキーボードを避ける余白をここで取る
+        // ヘッダがないので、システムバーとキーボードを避ける余白はここで取る
         .windowInsetsPadding(WindowInsets.safeDrawing)
-        // 横向きや大きい文字でもボタンまで届くようにする
         .verticalScroll(rememberScrollState())
         .padding(16.dp),
       verticalArrangement = Arrangement.spacedBy(16.dp),

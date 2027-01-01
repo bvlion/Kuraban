@@ -30,7 +30,7 @@ import net.ambitious.android.kuraban.feature.items.R
 import net.ambitious.android.kuraban.feature.items.component.StockStatusSelector
 import net.ambitious.android.kuraban.feature.items.component.itemRowColors
 
-// 追加ボタン付きのツールバーの高さ。material3 の FAB の最大サイズに合わせた値で、公開の定数はない
+// material3 の FAB の最大サイズに合わせた値。公開の定数はない
 private val TOOLBAR_WITH_FAB_HEIGHT = 80.dp
 
 @Composable
@@ -48,7 +48,6 @@ internal fun ItemList(
     itemsIndexed(items, key = { _, item -> item.id }) { index, item ->
       ItemRow(
         item = item,
-        // 行の位置に応じて角の丸みを変え、一覧全体をひとまとまりに見せる
         shapes = ListItemDefaults.segmentedShapes(index = index, count = items.size),
         onStockStatusSelect = { status -> onStockStatusSelect(item.id, status) },
         onRowClick = { onItemClick(item.id) },
@@ -58,12 +57,11 @@ internal fun ItemList(
   }
 }
 
-/** 一覧は画面の端まで描きつつ、先頭と末尾の行がシステムバーやツールバーに隠れないようにする余白。 */
 @Composable
 private fun itemListContentPadding(): PaddingValues {
   val safeDrawingPadding = WindowInsets.safeDrawing.asPaddingValues()
   val layoutDirection = LocalLayoutDirection.current
-  // ツールバーの高さに、末尾の行との余白と、ツールバーを浮かせる余白を足す
+  // ScreenOffset の2倍は、ツールバーを浮かせる分と、末尾の行との間の分
   val toolbarSpace = TOOLBAR_WITH_FAB_HEIGHT + FloatingToolbarDefaults.ScreenOffset * 2
   return PaddingValues(
     start = safeDrawingPadding.calculateStartPadding(layoutDirection) + 16.dp,
@@ -87,16 +85,15 @@ private fun ItemRow(
     shapes = shapes,
     // action を null にすると、行を押す操作はそのままで読み上げの説明だけが付く
     modifier = Modifier.semantics { onClick(label = rowClickLabel, action = null) },
-    // 購入場所を決めていない商品は、空の行を残さず商品名だけにする
     supportingContent = item.purchasePlace?.let { purchasePlace -> { Text(purchasePlace) } },
     trailingContent = {
       Row(
-        // ListItem は行末の部品の最小タッチ領域を小さくするので、間は自分で空ける。
-        // 8dp は Android のアクセシビリティの指針にある、押せる部品どうしの間隔の目安
+        // ListItem は行末の最小タッチ領域を小さくするので、間は自分で空ける。
+        // 8dp は Android のアクセシビリティ指針にある間隔の目安
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
       ) {
-        // 買い物リストへ送るのは切らした商品なので、「なし」の行にだけ出す
+        // 買い物リストへ送るのは切らした商品だけ
         if (item.stockStatus == StockStatus.OUT_OF_STOCK) {
           ItemShareButton(
             itemName = item.name,
@@ -105,7 +102,6 @@ private fun ItemRow(
           )
         }
         StockStatusSelector(
-          // 読み上げで行のボタンだけをたどっても、どの商品のものか分かるようにする
           contentDescriptionPrefix = item.name,
           selectedStatus = item.stockStatus,
           onStatusSelect = onStockStatusSelect,

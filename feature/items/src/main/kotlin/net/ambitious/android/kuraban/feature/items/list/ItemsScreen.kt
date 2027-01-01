@@ -49,7 +49,7 @@ internal fun ItemsRoute(
     onStockStatusSelect = viewModel::setStockStatus,
     onItemClick = onItemClick,
     onShare = { item ->
-      // 共有シートを開く時点でチェックを付ける。共有先まで選んだかは確かめない
+      // 共有先を選んだかは確かめず、開く時点でチェックを付ける
       viewModel.setShareStatus(item.id, ShareStatus.SHARED)
       context.shareText(item.name)
     },
@@ -113,8 +113,7 @@ private fun ItemsContent(
     } else {
       val onShareClick =
         rememberOnShareClick(onShare = onShare, onClearShareCheck = onClearShareCheck)
-      // 絞り込みを切り替えたら一覧を作り直して先頭から表示する。
-      // 作り直さないと直前に見ていた行の位置が保たれ、解除して増えた行が画面の上に隠れる
+      // 作り直さないと行の位置が保たれ、絞り込みの解除で増えた行が画面の上に隠れる
       key(uiState.selectedFilter) {
         ItemList(
           items = uiState.filteredItems,
@@ -158,7 +157,7 @@ private fun EmptyMessage(
   )
 }
 
-/** ヘッダがないので、ステータスバーの裏を通る一覧を半透明の背景で覆って時計などを読めるようにする。 */
+/** ヘッダがないので、裏を通る一覧で時計などが読みにくくならないように覆う。 */
 @Composable
 private fun StatusBarBackground(modifier: Modifier = Modifier) {
   Box(

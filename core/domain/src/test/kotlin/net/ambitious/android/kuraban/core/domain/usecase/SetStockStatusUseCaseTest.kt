@@ -63,14 +63,13 @@ class SetStockStatusUseCaseTest {
   fun settingOutOfStockItemToInStockChangesTheStockAndTheShareCheckAtOnce() = runTest {
     repository.setShareStatus(outOfStockItem.id, ShareStatus.SHARED)
     val emittedLists = mutableListOf<List<Item>>()
-    // 途中の状態も取りこぼさないように、書き換えのたびにその場で受け取る
+    // 途中の状態も取りこぼさないように、書き換えのたびに受け取る
     backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
       repository.allItems.toList(emittedLists)
     }
 
     setStockStatus(outOfStockItem.id, StockStatus.IN_STOCK)
 
-    // 切り替える前と後だけが流れる。「あり」かつ共有済みは流れない
     assertEquals(
       listOf(
         listOf(inStockItem, outOfStockItem.copy(shareStatus = ShareStatus.SHARED)),

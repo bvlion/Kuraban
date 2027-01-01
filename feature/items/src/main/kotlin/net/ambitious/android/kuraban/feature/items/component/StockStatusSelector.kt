@@ -7,11 +7,6 @@ import androidx.compose.ui.res.stringResource
 import net.ambitious.android.kuraban.core.domain.model.StockStatus
 import net.ambitious.android.kuraban.feature.items.R
 
-/**
- * 商品1件の「あり」「なし」を選ぶボタン。
- *
- * @param contentDescriptionPrefix 読み上げで「あり」「なし」の前に付ける言葉。何のボタンかを伝える。
- */
 @Composable
 internal fun StockStatusSelector(
   contentDescriptionPrefix: String,

@@ -13,18 +13,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import net.ambitious.android.kuraban.feature.items.R
 
-/**
- * 商品を削除するボタン。削除は元に戻せないので、押されたら確認してから [onDelete] を呼ぶ。
- *
- * @param itemName 確認の文に出す商品名。
- */
 @Composable
 internal fun ItemDeleteButton(
   itemName: String,
   enabled: Boolean,
   onDelete: () -> Unit,
 ) {
-  // 画面の回転などで確認が消えないようにする
   var isConfirming by rememberSaveable { mutableStateOf(false) }
 
   DestructiveTextButton(
@@ -68,7 +62,6 @@ private fun ItemDeleteConfirmationDialog(
   )
 }
 
-/** 削除のような取り消せない操作のボタン。ほかのボタンと見分けられる色にする。 */
 @Composable
 private fun DestructiveTextButton(
   label: String,

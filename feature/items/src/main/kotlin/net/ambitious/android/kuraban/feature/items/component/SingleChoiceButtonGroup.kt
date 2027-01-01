@@ -15,13 +15,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 
-/**
- * 選択肢から1つだけを選ぶボタンの並び。見た目は Material 3 の connected button group。
- *
- * @param options 先頭から順にボタンとして並べる。
- * @param onOptionSelect 押されたボタンの選択肢を渡す。選択中のボタンを押したときも呼ぶ。
- * @param optionContentDescription 読み上げに使う文言。表示の文字だけで通じるなら指定しない。
- */
 @Composable
 internal fun <T> SingleChoiceButtonGroup(
   options: List<T>,
@@ -39,7 +32,6 @@ internal fun <T> SingleChoiceButtonGroup(
       ToggleButton(
         checked = option == selectedOption,
         onCheckedChange = { onOptionSelect(option) },
-        // 両端と中間で形を変え、ひとつながりに見せる
         shapes = when (index) {
           0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
           options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()

@@ -7,7 +7,6 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
-/** Material 3 Expressive。色は端末の配色（dynamic color）を使う。 */
 @Composable
 fun KurabanTheme(
   darkTheme: Boolean = isSystemInDarkTheme(),

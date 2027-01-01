@@ -26,6 +26,5 @@ dependencies {
   implementation(project(":core:domain"))
   implementation(libs.hilt.android)
   ksp(libs.hilt.compiler)
-  // Hilt 同梱版は Kotlin 2.5.0 のメタデータを読めないため上書きする
   ksp(libs.kotlin.metadata.jvm)
 }

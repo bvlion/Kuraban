@@ -11,7 +11,6 @@ import net.ambitious.android.kuraban.core.domain.model.StockFilter
 import net.ambitious.android.kuraban.feature.items.R
 import net.ambitious.android.kuraban.feature.items.component.SingleChoiceButtonGroup
 
-/** 一覧の絞り込みと商品の登録を置く、画面に浮かせるツールバー。 */
 @Composable
 internal fun ItemsToolbar(
   selectedFilter: StockFilter,

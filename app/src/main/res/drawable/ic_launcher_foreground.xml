@@ -4,11 +4,9 @@
   android:height="108dp"
   android:viewportWidth="108"
   android:viewportHeight="108">
-  <!-- 蔵の屋根 -->
   <path
     android:fillColor="#FFFFFF"
     android:pathData="M54,30 L78,47 L30,47 Z" />
-  <!-- 入口を抜いた蔵の壁 -->
   <path
     android:fillColor="#FFFFFF"
     android:fillType="evenOdd"

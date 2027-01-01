@@ -4,16 +4,12 @@
   <string name="items_filter_out_of_stock_only">なしのみ</string>
   <string name="items_stock_status_in_stock">あり</string>
   <string name="items_stock_status_out_of_stock">なし</string>
-  <!-- 読み上げ用。1つ目は何のボタンか（一覧では商品名）、2つ目はボタンの文字（あり・なし） -->
   <string name="items_stock_status_content_description">%1$s、%2$s</string>
   <string name="items_empty_message_all">商品がありません</string>
   <string name="items_empty_message_out_of_stock_only">ストックなしの商品はありません</string>
   <string name="items_add_item">商品を登録</string>
-  <!-- 読み上げ用。一覧の行を押すと何が起きるかを伝える -->
   <string name="items_edit_item">編集</string>
-  <!-- 読み上げ用。共有ボタンがどの商品のものかを伝える。1つ目は商品名 -->
   <string name="items_share_item">%1$sを共有</string>
-  <!-- 読み上げ用。共有済みの商品の共有ボタン。押すとチェックが外れることを伝える。1つ目は商品名 -->
   <string name="items_clear_share_check">%1$sは共有済み。チェックを外す</string>
   <string name="item_name_label">商品名</string>
   <string name="item_purchase_place_label">購入場所（任意）</string>
@@ -23,6 +19,5 @@
   <string name="item_edit_save">保存</string>
   <string name="item_edit_delete">削除</string>
   <string name="item_delete_dialog_title">商品を削除しますか？</string>
-  <!-- 1つ目は商品名 -->
   <string name="item_delete_dialog_message">「%1$s」を削除します。元に戻せません。</string>
 </resources>
