@@ -22,4 +22,23 @@ jobs:
         with:
           # 既定の Enhanced Caching は非公開の部品を使うため、MIT ライセンスの basic にする
           cache-provider: basic
+      # google-services.json はコミットしないので、ビルドを通すためのダミーを置く
+      - name: Create dummy google-services.json
+        run: |
+          cat > app/google-services.json <<'EOF'
+          {
+            "project_info": { "project_number": "000000000000", "project_id": "dummy" },
+            "client": [
+              {
+                "client_info": {
+                  "mobilesdk_app_id": "1:000000000000:android:0000000000000000",
+                  "android_client_info": { "package_name": "net.ambitious.android.kuraban" }
+                },
+                "oauth_client": [{ "client_id": "dummy.apps.googleusercontent.com", "client_type": 3 }],
+                "api_key": [{ "current_key": "dummy" }]
+              }
+            ],
+            "configuration_version": "1"
+          }
+          EOF
       - run: ./gradlew test lintDebug assembleDebug

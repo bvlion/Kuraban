@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="account_sign_in">Googleアカウントでログイン</string>
+  <string name="account_sign_in_failure_dialog_title">ログインできませんでした</string>
+  <string name="account_sign_in_failure_dialog_message">時間をおいて、もう一度お試しください。</string>
+  <string name="account_sign_in_failure_dialog_close">閉じる</string>
+  <string name="account_sign_out">ログアウト</string>
+  <string name="account_sign_out_dialog_title">ログアウトしますか？</string>
+  <string name="account_sign_out_dialog_cancel">キャンセル</string>
+</resources>

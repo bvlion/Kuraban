@@ -24,6 +24,11 @@ android {
 
 dependencies {
   implementation(project(":core:domain"))
+  implementation(platform(libs.firebase.bom))
+  implementation(libs.firebase.auth)
+  implementation(libs.androidx.credentials)
+  implementation(libs.androidx.credentials.play.services.auth)
+  implementation(libs.kotlinx.coroutines.play.services)
   implementation(libs.hilt.android)
   ksp(libs.hilt.compiler)
   ksp(libs.kotlin.metadata.jvm)

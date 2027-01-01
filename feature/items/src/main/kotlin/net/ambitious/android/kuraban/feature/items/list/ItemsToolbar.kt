@@ -1,5 +1,7 @@
 package net.ambitious.android.kuraban.feature.items.list
 
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
@@ -7,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import net.ambitious.android.kuraban.core.domain.model.StockFilter
 import net.ambitious.android.kuraban.feature.items.R
 import net.ambitious.android.kuraban.feature.items.component.SingleChoiceButtonGroup
@@ -16,6 +19,7 @@ internal fun ItemsToolbar(
   selectedFilter: StockFilter,
   onFilterSelect: (StockFilter) -> Unit,
   onAddItemClick: () -> Unit,
+  accountButton: @Composable () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   HorizontalFloatingToolbar(
@@ -44,5 +48,8 @@ internal fun ItemsToolbar(
         )
       },
     )
+    // 押せる部品の間は8dp以上空ける
+    Spacer(modifier = Modifier.width(8.dp))
+    accountButton()
   }
 }
