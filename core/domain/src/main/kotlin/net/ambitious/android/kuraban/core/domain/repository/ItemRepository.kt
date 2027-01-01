@@ -21,6 +21,16 @@ interface ItemRepository {
   /** 指定した商品の共有のチェックを書き換える。該当する商品がなければ何もしない。 */
   suspend fun setShareStatus(itemId: String, status: ShareStatus)
 
+  /**
+   * 指定した商品のストックの有無と共有のチェックを、まとめて1回で書き換える。該当する商品がなければ何もしない。
+   * 片方だけが書き換わった状態を、残すことも [allItems] に流すこともしない。
+   */
+  suspend fun setStockAndShareStatus(
+    itemId: String,
+    stockStatus: StockStatus,
+    shareStatus: ShareStatus,
+  )
+
   /** 指定した商品を削除する。該当する商品がなければ何もしない。 */
   suspend fun deleteItem(itemId: String)
 }

@@ -47,6 +47,22 @@ class FakeItemRepository(initialItems: List<Item> = emptyList()) : ItemRepositor
     }
   }
 
+  override suspend fun setStockAndShareStatus(
+    itemId: String,
+    stockStatus: StockStatus,
+    shareStatus: ShareStatus,
+  ) {
+    items.update { currentItems ->
+      currentItems.map { item ->
+        if (item.id == itemId) {
+          item.copy(stockStatus = stockStatus, shareStatus = shareStatus)
+        } else {
+          item
+        }
+      }
+    }
+  }
+
   override suspend fun deleteItem(itemId: String) {
     items.update { currentItems -> currentItems.filterNot { it.id == itemId } }
   }
