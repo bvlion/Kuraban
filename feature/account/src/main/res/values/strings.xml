@@ -4,7 +4,7 @@
   <string name="account_anonymous_sign_in_failure_dialog_message">通信できる場所で、時間をおいてもう一度お試しください。</string>
   <string name="account_anonymous_sign_in_failure_dialog_retry">もう一度試す</string>
   <string name="account_sign_in">Googleアカウントでログイン</string>
-  <string name="account_sign_in_failure_dialog_title">ログインできませんでした</string>
+  <string name="account_sign_in_failure_dialog_title">ログインに失敗しました</string>
   <string name="account_sign_in_failure_dialog_message">時間をおいて、もう一度お試しください。</string>
   <string name="account_sign_in_failure_dialog_close">閉じる</string>
   <string name="account_sign_out">ログアウト</string>

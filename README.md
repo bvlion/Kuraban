@@ -83,14 +83,14 @@ graph LR
 
 ログインにFirebase Authenticationを使います。Firebaseのプロジェクトは、開発用と公開用に分けています。
 
-| ビルド | Firebaseのプロジェクト | 設定ファイル |
-| --- | --- | --- |
-| debug | `b-kuraban-staging` | `app/src/debug/google-services.json` |
-| release | `b-kuraban` | `app/src/release/google-services.json` |
+| ビルド | パッケージ名 | Firebaseのプロジェクト | 設定ファイル |
+| --- | --- | --- | --- |
+| debug | `net.ambitious.android.kuraban.debug` | `b-kuraban-staging` | `app/src/debug/google-services.json` |
+| release | `net.ambitious.android.kuraban` | `b-kuraban` | `app/src/release/google-services.json` |
 
 設定ファイルはコミットしません。使うビルドのプロジェクトごとに、次の準備をします。
 
-1. Firebaseのプロジェクトを作り、Androidアプリ `net.ambitious.android.kuraban` とそのビルドの署名鍵のSHA-1を登録する
+1. Firebaseのプロジェクトを作り、上の表のパッケージ名のAndroidアプリと、そのビルドの署名鍵のSHA-1を登録する
 2. Authenticationで「匿名」と「Google」を有効にする
 3. `google-services.json` をダウンロードして上の場所に置く（2より前に取得したファイルはウェブクライアントIDがないため、ビルドできません）
 

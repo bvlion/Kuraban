@@ -22,6 +22,13 @@ android {
     versionName = "0.1.0"
   }
 
+  buildTypes {
+    debug {
+      // b-kuraban に debug の鍵の OAuth クライアントがあり、同じパッケージ名では staging に登録できないため分ける
+      applicationIdSuffix = ".debug"
+    }
+  }
+
   buildFeatures {
     compose = true
   }

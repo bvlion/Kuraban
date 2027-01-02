@@ -26,7 +26,7 @@ jobs:
       - name: Create dummy google-services.json
         run: |
           mkdir -p app/src/debug app/src/release
-          cat > app/src/debug/google-services.json <<'EOF'
+          cat > app/src/release/google-services.json <<'EOF'
           {
             "project_info": { "project_number": "000000000000", "project_id": "dummy" },
             "client": [
@@ -42,6 +42,7 @@ jobs:
             "configuration_version": "1"
           }
           EOF
-          cp app/src/debug/google-services.json app/src/release/google-services.json
+          # debug はパッケージ名に .debug が付く
+          sed 's/android\.kuraban"/android.kuraban.debug"/' app/src/release/google-services.json > app/src/debug/google-services.json
       # release 側の設定でもビルドできることを確かめる
       - run: ./gradlew test lintDebug assembleDebug assembleRelease
