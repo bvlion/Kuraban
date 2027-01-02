@@ -12,7 +12,7 @@ class SignInWithGoogleUseCase @Inject constructor(
     authRepository.signInAnonymouslyIfSignedOut()
     // 紐づけると、匿名で使っていたデータをそのまま引き継げる
     if (authRepository.linkGoogleAccount(idToken) == GoogleLinkResult.ALREADY_REGISTERED) {
-      authRepository.signInWithGoogle(idToken)
+      authRepository.signInToRegisteredGoogleAccount(idToken)
     }
   }
 }

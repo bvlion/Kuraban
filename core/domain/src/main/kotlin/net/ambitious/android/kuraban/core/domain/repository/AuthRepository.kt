@@ -17,7 +17,8 @@ interface AuthRepository {
    */
   suspend fun linkGoogleAccount(idToken: String): GoogleLinkResult
 
-  suspend fun signInWithGoogle(idToken: String)
+  /** [linkGoogleAccount] が登録済みと返したアカウントに切り替える。今の利用者は引き継がない。 */
+  suspend fun signInToRegisteredGoogleAccount(idToken: String)
 
   suspend fun signOut()
 }

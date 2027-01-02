@@ -5,7 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import net.ambitious.android.kuraban.feature.items.component.isResumed
+import net.ambitious.android.kuraban.core.ui.isResumed
 
 @Composable
 internal fun rememberRepeatedPressGuard(): (key: String, onAccept: () -> Unit) -> Unit {

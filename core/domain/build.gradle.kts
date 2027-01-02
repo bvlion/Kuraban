@@ -20,6 +20,9 @@ dependencies {
   api(libs.kotlinx.coroutines.core)
   implementation(libs.javax.inject)
 
+  testFixturesApi(libs.junit)
+  testFixturesApi(libs.kotlinx.coroutines.test)
+
   testImplementation(libs.junit)
   testImplementation(libs.kotlinx.coroutines.test)
 }

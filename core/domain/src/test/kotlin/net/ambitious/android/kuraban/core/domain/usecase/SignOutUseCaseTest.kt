@@ -10,7 +10,7 @@ import org.junit.Test
 class SignOutUseCaseTest {
   @Test
   fun googleAccountIsSignedOut() = runTest {
-    val repository = FakeAuthRepository(initialStatus = AccountStatus.GOOGLE)
+    val repository = FakeAuthRepository(initialStatus = AccountStatus.SIGNED_IN_WITH_GOOGLE)
 
     SignOutUseCase(repository)()
 

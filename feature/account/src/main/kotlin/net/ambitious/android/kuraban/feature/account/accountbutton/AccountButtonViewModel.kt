@@ -1,4 +1,4 @@
-package net.ambitious.android.kuraban.feature.account
+package net.ambitious.android.kuraban.feature.account.accountbutton
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -9,42 +9,31 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import net.ambitious.android.kuraban.core.domain.model.AccountStatus
 import net.ambitious.android.kuraban.core.domain.usecase.GetAccountStatusUseCase
-import net.ambitious.android.kuraban.core.domain.usecase.SignInAnonymouslyIfSignedOutUseCase
 import net.ambitious.android.kuraban.core.domain.usecase.SignInWithGoogleUseCase
 import net.ambitious.android.kuraban.core.domain.usecase.SignOutUseCase
+import net.ambitious.android.kuraban.core.ui.UI_STATE_STOP_TIMEOUT_MILLIS
+import net.ambitious.android.kuraban.feature.account.component.logFailure
 
 @HiltViewModel
-class AccountViewModel @Inject constructor(
+class AccountButtonViewModel @Inject constructor(
   getAccountStatusUseCase: GetAccountStatusUseCase,
-  private val signInAnonymouslyIfSignedOutUseCase: SignInAnonymouslyIfSignedOutUseCase,
   private val signInWithGoogleUseCase: SignInWithGoogleUseCase,
   private val signOutUseCase: SignOutUseCase,
 ) : ViewModel() {
 
   private val mutableSignInStatus = MutableStateFlow(SignInStatus.READY)
 
-  val uiState: StateFlow<AccountUiState> =
+  val uiState: StateFlow<AccountButtonUiState> =
     combine(getAccountStatusUseCase(), mutableSignInStatus) { accountStatus, signInStatus ->
-      AccountUiState.Success(accountStatus = accountStatus, signInStatus = signInStatus)
+      AccountButtonUiState.Success(accountStatus = accountStatus, signInStatus = signInStatus)
     }.stateIn(
       scope = viewModelScope,
-      started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
-      initialValue = AccountUiState.Loading,
+      started = SharingStarted.WhileSubscribed(UI_STATE_STOP_TIMEOUT_MILLIS),
+      initialValue = AccountButtonUiState.Loading,
     )
-
-  init {
-    viewModelScope.launch {
-      // 起動時とログアウトの後が当てはまる
-      getAccountStatusUseCase()
-        .filter { it == AccountStatus.SIGNED_OUT }
-        .collect { signInAnonymously() }
-    }
-  }
 
   fun signInWithGoogle(idToken: String) {
     if (mutableSignInStatus.value == SignInStatus.SIGNING_IN) return
@@ -55,7 +44,8 @@ class AccountViewModel @Inject constructor(
         SignInStatus.READY
       } catch (e: CancellationException) {
         throw e
-      } catch (_: Exception) {
+      } catch (e: Exception) {
+        logFailure("Google でのログインに失敗", e)
         SignInStatus.FAILED
       }
     }
@@ -74,21 +64,5 @@ class AccountViewModel @Inject constructor(
     viewModelScope.launch {
       signOutUseCase()
     }
-  }
-
-  private suspend fun signInAnonymously() {
-    try {
-      signInAnonymouslyIfSignedOutUseCase()
-    } catch (e: CancellationException) {
-      throw e
-    } catch (_: Exception) {
-      // 通信できないときなど。起動し直すか Google でログインするときに試し直すので、知らせない
-    }
-  }
-
-  private companion object {
-    // 回転などで購読が一瞬途切れても読み直さない猶予。5秒は公式のガイドやサンプルの慣習値
-    // https://developer.android.com/topic/libraries/architecture/coroutines
-    const val STOP_TIMEOUT_MILLIS = 5_000L
   }
 }

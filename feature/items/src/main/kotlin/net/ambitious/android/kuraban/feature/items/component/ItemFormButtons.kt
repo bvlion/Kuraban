@@ -12,7 +12,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import net.ambitious.android.kuraban.feature.items.R
 
 @Composable
@@ -23,7 +22,7 @@ internal fun ItemFormButtons(
   onCancelClick: () -> Unit,
   leadingButton: (@Composable () -> Unit)? = null,
 ) {
-  val arrangement = Arrangement.spacedBy(8.dp, Alignment.End)
+  val arrangement = Arrangement.spacedBy(CLICKABLE_SPACING, Alignment.End)
   // 大きい文字でも、ボタンを縮めたり文字を折り返したりせず、次の行に送る
   FlowRow(
     modifier = Modifier.fillMaxWidth(),

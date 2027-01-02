@@ -10,24 +10,24 @@ import org.junit.Test
 class SignInWithGoogleUseCaseTest {
   @Test
   fun newGoogleAccountIsLinkedToTheAnonymousUser() = runTest {
-    val repository = FakeAuthRepository(initialStatus = AccountStatus.ANONYMOUS)
+    val repository = FakeAuthRepository(initialStatus = AccountStatus.SIGNED_IN_ANONYMOUSLY)
 
     SignInWithGoogleUseCase(repository)("new-token")
 
-    assertEquals(AccountStatus.GOOGLE, repository.accountStatus.first())
+    assertEquals(AccountStatus.SIGNED_IN_WITH_GOOGLE, repository.accountStatus.first())
     assertEquals(FakeAuthRepository.INITIAL_USER_ID, repository.userId)
   }
 
   @Test
   fun registeredGoogleAccountReplacesTheAnonymousUser() = runTest {
     val repository = FakeAuthRepository(
-      initialStatus = AccountStatus.ANONYMOUS,
+      initialStatus = AccountStatus.SIGNED_IN_ANONYMOUSLY,
       registeredIdTokens = setOf("registered-token"),
     )
 
     SignInWithGoogleUseCase(repository)("registered-token")
 
-    assertEquals(AccountStatus.GOOGLE, repository.accountStatus.first())
+    assertEquals(AccountStatus.SIGNED_IN_WITH_GOOGLE, repository.accountStatus.first())
     assertEquals(FakeAuthRepository.REGISTERED_USER_ID, repository.userId)
   }
 
@@ -37,7 +37,7 @@ class SignInWithGoogleUseCaseTest {
 
     SignInWithGoogleUseCase(repository)("new-token")
 
-    assertEquals(AccountStatus.GOOGLE, repository.accountStatus.first())
+    assertEquals(AccountStatus.SIGNED_IN_WITH_GOOGLE, repository.accountStatus.first())
     assertEquals(FakeAuthRepository.ANONYMOUS_USER_ID, repository.userId)
   }
 }

@@ -1,6 +1,7 @@
 package net.ambitious.android.kuraban.core.data.repository
 
 import android.content.Context
+import android.util.Log
 import androidx.credentials.ClearCredentialStateRequest
 import androidx.credentials.CredentialManager
 import androidx.credentials.exceptions.ClearCredentialException
@@ -21,6 +22,8 @@ import kotlinx.coroutines.tasks.await
 import net.ambitious.android.kuraban.core.domain.model.AccountStatus
 import net.ambitious.android.kuraban.core.domain.model.GoogleLinkResult
 import net.ambitious.android.kuraban.core.domain.repository.AuthRepository
+
+private const val LOG_TAG = "FirebaseAuthRepository"
 
 @Singleton
 internal class FirebaseAuthRepository @Inject constructor(
@@ -57,7 +60,7 @@ internal class FirebaseAuthRepository @Inject constructor(
     }
   }
 
-  override suspend fun signInWithGoogle(idToken: String) {
+  override suspend fun signInToRegisteredGoogleAccount(idToken: String) {
     mutex.withLock {
       firebaseAuth.signInWithCredential(GoogleAuthProvider.getCredential(idToken, null)).await()
     }
@@ -68,15 +71,16 @@ internal class FirebaseAuthRepository @Inject constructor(
       firebaseAuth.signOut()
       try {
         CredentialManager.create(context).clearCredentialState(ClearCredentialStateRequest())
-      } catch (_: ClearCredentialException) {
+      } catch (e: ClearCredentialException) {
         // Firebase からはログアウト済みなので、失敗にはしない
+        Log.w(LOG_TAG, "資格情報の状態を消せなかった: ${e.type}")
       }
     }
   }
 
   private fun FirebaseUser?.toAccountStatus(): AccountStatus = when {
     this == null -> AccountStatus.SIGNED_OUT
-    isAnonymous -> AccountStatus.ANONYMOUS
-    else -> AccountStatus.GOOGLE
+    isAnonymous -> AccountStatus.SIGNED_IN_ANONYMOUSLY
+    else -> AccountStatus.SIGNED_IN_WITH_GOOGLE
   }
 }

@@ -1,14 +1,14 @@
-package net.ambitious.android.kuraban.feature.account
+package net.ambitious.android.kuraban.feature.account.accountbutton
 
 import net.ambitious.android.kuraban.core.domain.model.AccountStatus
 
-sealed interface AccountUiState {
-  data object Loading : AccountUiState
+sealed interface AccountButtonUiState {
+  data object Loading : AccountButtonUiState
 
   data class Success(
     val accountStatus: AccountStatus,
     val signInStatus: SignInStatus,
-  ) : AccountUiState
+  ) : AccountButtonUiState
 }
 
 enum class SignInStatus {

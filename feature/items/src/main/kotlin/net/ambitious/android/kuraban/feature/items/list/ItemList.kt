@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import net.ambitious.android.kuraban.core.domain.model.Item
 import net.ambitious.android.kuraban.core.domain.model.StockStatus
 import net.ambitious.android.kuraban.feature.items.R
+import net.ambitious.android.kuraban.feature.items.component.CLICKABLE_SPACING
 import net.ambitious.android.kuraban.feature.items.component.StockStatusSelector
 import net.ambitious.android.kuraban.feature.items.component.itemRowColors
 
@@ -88,9 +89,8 @@ private fun ItemRow(
     supportingContent = item.purchasePlace?.let { purchasePlace -> { Text(purchasePlace) } },
     trailingContent = {
       Row(
-        // ListItem は行末の最小タッチ領域を小さくするので、間は自分で空ける。
-        // 8dp は Android のアクセシビリティ指針にある間隔の目安
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        // ListItem は行末の最小タッチ領域を小さくするので、間は自分で空ける
+        horizontalArrangement = Arrangement.spacedBy(CLICKABLE_SPACING),
         verticalAlignment = Alignment.CenterVertically,
       ) {
         // 買い物リストへ送るのは切らした商品だけ

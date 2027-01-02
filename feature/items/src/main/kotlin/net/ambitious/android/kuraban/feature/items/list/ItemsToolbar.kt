@@ -9,9 +9,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import net.ambitious.android.kuraban.core.domain.model.StockFilter
 import net.ambitious.android.kuraban.feature.items.R
+import net.ambitious.android.kuraban.feature.items.component.CLICKABLE_SPACING
 import net.ambitious.android.kuraban.feature.items.component.SingleChoiceButtonGroup
 
 @Composable
@@ -48,8 +48,7 @@ internal fun ItemsToolbar(
         )
       },
     )
-    // 押せる部品の間は8dp以上空ける
-    Spacer(modifier = Modifier.width(8.dp))
+    Spacer(modifier = Modifier.width(CLICKABLE_SPACING))
     accountButton()
   }
 }

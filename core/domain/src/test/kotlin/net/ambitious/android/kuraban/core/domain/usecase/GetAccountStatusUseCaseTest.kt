@@ -10,8 +10,8 @@ import org.junit.Test
 class GetAccountStatusUseCaseTest {
   @Test
   fun returnsTheCurrentAccountStatus() = runTest {
-    val repository = FakeAuthRepository(initialStatus = AccountStatus.ANONYMOUS)
+    val repository = FakeAuthRepository(initialStatus = AccountStatus.SIGNED_IN_ANONYMOUSLY)
 
-    assertEquals(AccountStatus.ANONYMOUS, GetAccountStatusUseCase(repository)().first())
+    assertEquals(AccountStatus.SIGNED_IN_ANONYMOUSLY, GetAccountStatusUseCase(repository)().first())
   }
 }

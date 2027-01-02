@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <string name="account_anonymous_sign_in_failure_dialog_title">通信できませんでした</string>
+  <string name="account_anonymous_sign_in_failure_dialog_message">通信できる場所で、時間をおいてもう一度お試しください。</string>
+  <string name="account_anonymous_sign_in_failure_dialog_retry">もう一度試す</string>
   <string name="account_sign_in">Googleアカウントでログイン</string>
   <string name="account_sign_in_failure_dialog_title">ログインできませんでした</string>
   <string name="account_sign_in_failure_dialog_message">時間をおいて、もう一度お試しください。</string>

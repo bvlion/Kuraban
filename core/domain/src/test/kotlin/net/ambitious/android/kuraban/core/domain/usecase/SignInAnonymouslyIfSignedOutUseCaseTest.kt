@@ -14,16 +14,16 @@ class SignInAnonymouslyIfSignedOutUseCaseTest {
 
     SignInAnonymouslyIfSignedOutUseCase(repository)()
 
-    assertEquals(AccountStatus.ANONYMOUS, repository.accountStatus.first())
+    assertEquals(AccountStatus.SIGNED_IN_ANONYMOUSLY, repository.accountStatus.first())
   }
 
   @Test
   fun googleAccountStaysSignedIn() = runTest {
-    val repository = FakeAuthRepository(initialStatus = AccountStatus.GOOGLE)
+    val repository = FakeAuthRepository(initialStatus = AccountStatus.SIGNED_IN_WITH_GOOGLE)
 
     SignInAnonymouslyIfSignedOutUseCase(repository)()
 
-    assertEquals(AccountStatus.GOOGLE, repository.accountStatus.first())
+    assertEquals(AccountStatus.SIGNED_IN_WITH_GOOGLE, repository.accountStatus.first())
     assertEquals(FakeAuthRepository.INITIAL_USER_ID, repository.userId)
   }
 }

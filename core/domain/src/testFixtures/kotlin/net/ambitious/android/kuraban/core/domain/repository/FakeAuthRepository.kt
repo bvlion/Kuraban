@@ -21,17 +21,25 @@ class FakeAuthRepository(
   /** 設定すると、ログインがこの例外で失敗する。 */
   var signInFailure: Exception? = null
 
+  /** 設定すると、匿名ログインは完了させるまで終わらない。 */
+  var pendingAnonymousSignIn: CompletableDeferred<Unit>? = null
+
   /** 設定すると、紐づけは完了させるまで終わらない。 */
   var pendingLink: CompletableDeferred<Unit>? = null
 
   var linkCount = 0
     private set
 
+  var anonymousSignInCount = 0
+    private set
+
   override suspend fun signInAnonymouslyIfSignedOut() {
     if (userId != null) return
+    anonymousSignInCount++
+    pendingAnonymousSignIn?.await()
     throwIfSignInFails()
     userId = ANONYMOUS_USER_ID
-    status.value = AccountStatus.ANONYMOUS
+    status.value = AccountStatus.SIGNED_IN_ANONYMOUSLY
   }
 
   override suspend fun linkGoogleAccount(idToken: String): GoogleLinkResult {
@@ -40,14 +48,14 @@ class FakeAuthRepository(
     pendingLink?.await()
     throwIfSignInFails()
     if (idToken in registeredIdTokens) return GoogleLinkResult.ALREADY_REGISTERED
-    status.value = AccountStatus.GOOGLE
+    status.value = AccountStatus.SIGNED_IN_WITH_GOOGLE
     return GoogleLinkResult.LINKED
   }
 
-  override suspend fun signInWithGoogle(idToken: String) {
+  override suspend fun signInToRegisteredGoogleAccount(idToken: String) {
     throwIfSignInFails()
     userId = REGISTERED_USER_ID
-    status.value = AccountStatus.GOOGLE
+    status.value = AccountStatus.SIGNED_IN_WITH_GOOGLE
   }
 
   override suspend fun signOut() {

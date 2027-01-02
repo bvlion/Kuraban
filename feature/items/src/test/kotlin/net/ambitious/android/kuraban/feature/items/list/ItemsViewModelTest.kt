@@ -7,6 +7,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
+import net.ambitious.android.kuraban.core.domain.MainDispatcherRule
 import net.ambitious.android.kuraban.core.domain.model.Item
 import net.ambitious.android.kuraban.core.domain.model.ShareStatus
 import net.ambitious.android.kuraban.core.domain.model.StockFilter
@@ -15,7 +16,6 @@ import net.ambitious.android.kuraban.core.domain.repository.FakeItemRepository
 import net.ambitious.android.kuraban.core.domain.usecase.GetItemsUseCase
 import net.ambitious.android.kuraban.core.domain.usecase.SetShareStatusUseCase
 import net.ambitious.android.kuraban.core.domain.usecase.SetStockStatusUseCase
-import net.ambitious.android.kuraban.feature.items.MainDispatcherRule
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

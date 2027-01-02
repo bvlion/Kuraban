@@ -19,13 +19,13 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import net.ambitious.android.kuraban.core.domain.model.StockStatus
 import net.ambitious.android.kuraban.core.domain.model.isValidItemName
+import net.ambitious.android.kuraban.core.ui.isResumed
 import net.ambitious.android.kuraban.core.ui.theme.KurabanTheme
 import net.ambitious.android.kuraban.feature.items.R
 import net.ambitious.android.kuraban.feature.items.component.ItemFormButtons
 import net.ambitious.android.kuraban.feature.items.component.ItemFormLayout
 import net.ambitious.android.kuraban.feature.items.component.ItemTextFields
 import net.ambitious.android.kuraban.feature.items.component.StockStatusSelector
-import net.ambitious.android.kuraban.feature.items.component.isResumed
 import net.ambitious.android.kuraban.feature.items.component.itemRowColors
 
 @Composable

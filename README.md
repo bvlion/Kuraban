@@ -15,6 +15,7 @@
 - 下部のツールバーで「すべて」と「なしのみ」を切り替え
 - Googleアカウントでのログインとログアウト（下部のツールバー）。ログインしなくても使え、未ログインの間は匿名ログインになる
 - 初めて使うGoogleアカウントは匿名のアカウントに紐づける。登録済みのアカウントは、そのアカウントでログインする
+- 初回の起動とログアウトの直後は通信が必要（匿名ログインに失敗すると、成功するまでダイアログを閉じられない）
 
 データはメモリ上の仮実装です。アプリのプロセスが終了すると初期値に戻ります。
 
@@ -26,8 +27,8 @@
 graph TD
   app[":app<br>DIの組み立てとナビゲーション"]
   items[":feature:items<br>画面とViewModel"]
-  account[":feature:account<br>ログインとログアウト"]
-  ui[":core:ui<br>テーマ"]
+  account[":feature:account<br>匿名ログインとログイン・ログアウト"]
+  ui[":core:ui<br>テーマと画面の共通の部品"]
   domain[":core:domain<br>モデル・UseCase・Repository interface<br>純粋なKotlin"]
   data[":core:data<br>Repositoryの実装"]
 
@@ -39,6 +40,7 @@ graph TD
   items --> domain
   items --> ui
   account --> domain
+  account --> ui
   data --> domain
 ```
 

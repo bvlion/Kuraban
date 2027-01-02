@@ -5,13 +5,13 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
+import net.ambitious.android.kuraban.core.domain.MainDispatcherRule
 import net.ambitious.android.kuraban.core.domain.model.Item
 import net.ambitious.android.kuraban.core.domain.model.StockStatus
 import net.ambitious.android.kuraban.core.domain.repository.FakeItemRepository
 import net.ambitious.android.kuraban.core.domain.usecase.DeleteItemUseCase
 import net.ambitious.android.kuraban.core.domain.usecase.GetItemUseCase
 import net.ambitious.android.kuraban.core.domain.usecase.UpdateItemUseCase
-import net.ambitious.android.kuraban.feature.items.MainDispatcherRule
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

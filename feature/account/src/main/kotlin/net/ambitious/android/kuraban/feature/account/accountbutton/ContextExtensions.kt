@@ -1,4 +1,4 @@
-package net.ambitious.android.kuraban.feature.account
+package net.ambitious.android.kuraban.feature.account.accountbutton
 
 import android.content.Context
 import androidx.credentials.CredentialManager
@@ -16,6 +16,6 @@ internal suspend fun Context.requestGoogleIdToken(serverClientId: String): Strin
   check(
     credential is CustomCredential &&
       credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL,
-  )
+  ) { "想定外の資格情報: ${credential.type}" }
   return GoogleIdTokenCredential.createFrom(credential.data).idToken
 }

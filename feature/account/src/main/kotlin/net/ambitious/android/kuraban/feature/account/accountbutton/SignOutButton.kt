@@ -1,4 +1,4 @@
-package net.ambitious.android.kuraban.feature.account
+package net.ambitious.android.kuraban.feature.account.accountbutton
 
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
@@ -15,6 +15,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import net.ambitious.android.kuraban.feature.account.R
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
