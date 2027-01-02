@@ -22,10 +22,11 @@ jobs:
         with:
           # 既定の Enhanced Caching は非公開の部品を使うため、MIT ライセンスの basic にする
           cache-provider: basic
-      # google-services.json はコミットしないので、ビルドを通すためのダミーを置く
+      # google-services.json はコミットしないので、ビルドを通すためのダミーを debug と release に置く
       - name: Create dummy google-services.json
         run: |
-          cat > app/google-services.json <<'EOF'
+          mkdir -p app/src/debug app/src/release
+          cat > app/src/debug/google-services.json <<'EOF'
           {
             "project_info": { "project_number": "000000000000", "project_id": "dummy" },
             "client": [
@@ -41,4 +42,6 @@ jobs:
             "configuration_version": "1"
           }
           EOF
-      - run: ./gradlew test lintDebug assembleDebug
+          cp app/src/debug/google-services.json app/src/release/google-services.json
+      # release 側の設定でもビルドできることを確かめる
+      - run: ./gradlew test lintDebug assembleDebug assembleRelease

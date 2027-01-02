@@ -81,16 +81,23 @@ graph LR
 - JDK 25（`gradle/gradle-daemon-jvm.properties` で指定）
 - Android SDK Platform 37.2（対応端末はAndroid 12以上）
 
-ログインにFirebase Authenticationを使うため、`app/google-services.json` が必要です（コミットしません）。
+ログインにFirebase Authenticationを使います。Firebaseのプロジェクトは、開発用と公開用に分けています。
 
-1. Firebaseのプロジェクトを作り、Androidアプリ `net.ambitious.android.kuraban` と署名鍵のSHA-1を登録する
+| ビルド | Firebaseのプロジェクト | 設定ファイル |
+| --- | --- | --- |
+| debug | `b-kuraban-staging` | `app/src/debug/google-services.json` |
+| release | `b-kuraban` | `app/src/release/google-services.json` |
+
+設定ファイルはコミットしません。使うビルドのプロジェクトごとに、次の準備をします。
+
+1. Firebaseのプロジェクトを作り、Androidアプリ `net.ambitious.android.kuraban` とそのビルドの署名鍵のSHA-1を登録する
 2. Authenticationで「匿名」と「Google」を有効にする
-3. `google-services.json` をダウンロードして `app/` に置く（2より前に取得したファイルはウェブクライアントIDがないため、ビルドできません）
+3. `google-services.json` をダウンロードして上の場所に置く（2より前に取得したファイルはウェブクライアントIDがないため、ビルドできません）
 
 ```sh
 ./gradlew test lintDebug assembleDebug
 ```
 
-PRと `main` へのpushでは、GitHub Actionsが同じコマンドを実行します。CIはダミーの `google-services.json` を作るので、Googleへのログインはできません。
+PRと `main` へのpushでは、GitHub Actionsが同じ確認に加えて `assembleRelease` を実行します。CIはダミーの `google-services.json` を作るので、Googleへのログインはできません。
 
 利用しているライブラリとバージョンは [`gradle/libs.versions.toml`](gradle/libs.versions.toml) にまとめています。
