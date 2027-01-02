@@ -22,4 +22,27 @@ jobs:
         with:
           # 既定の Enhanced Caching は非公開の部品を使うため、MIT ライセンスの basic にする
           cache-provider: basic
-      - run: ./gradlew test lintDebug assembleDebug
+      # google-services.json はコミットしないので、ビルドを通すためのダミーを debug と release に置く
+      - name: Create dummy google-services.json
+        run: |
+          mkdir -p app/src/debug app/src/release
+          cat > app/src/release/google-services.json <<'EOF'
+          {
+            "project_info": { "project_number": "000000000000", "project_id": "dummy" },
+            "client": [
+              {
+                "client_info": {
+                  "mobilesdk_app_id": "1:000000000000:android:0000000000000000",
+                  "android_client_info": { "package_name": "net.ambitious.android.kuraban" }
+                },
+                "oauth_client": [{ "client_id": "dummy.apps.googleusercontent.com", "client_type": 3 }],
+                "api_key": [{ "current_key": "dummy" }]
+              }
+            ],
+            "configuration_version": "1"
+          }
+          EOF
+          # debug はパッケージ名に .debug が付く
+          sed 's/android\.kuraban"/android.kuraban.debug"/' app/src/release/google-services.json > app/src/debug/google-services.json
+      # release 側の設定でもビルドできることを確かめる
+      - run: ./gradlew test lintDebug assembleDebug assembleRelease

@@ -4,7 +4,7 @@
 
 ## モジュールと依存
 
-- モジュールは `app` / `feature:items` / `core:domain` / `core:data` / `core:ui`
+- モジュールは `app` / `feature:items` / `feature:account` / `core:domain` / `core:data` / `core:ui`
 - 依存の向きは `feature → domain ← data`。featureは `core:data` を参照しない
 - `core:domain` は純粋なKotlin。Androidへの依存を入れない
 - `app` だけはDIのために各モジュールを参照してよい

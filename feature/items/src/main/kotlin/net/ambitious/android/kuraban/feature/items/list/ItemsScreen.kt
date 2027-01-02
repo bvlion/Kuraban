@@ -37,6 +37,7 @@ import net.ambitious.android.kuraban.feature.items.R
 
 @Composable
 internal fun ItemsRoute(
+  accountButton: @Composable () -> Unit,
   onAddItemClick: () -> Unit,
   onItemClick: (itemId: String) -> Unit,
   viewModel: ItemsViewModel = hiltViewModel(),
@@ -45,6 +46,7 @@ internal fun ItemsRoute(
   val context = LocalContext.current
   ItemsScreen(
     uiState = uiState,
+    accountButton = accountButton,
     onFilterSelect = viewModel::selectFilter,
     onStockStatusSelect = viewModel::setStockStatus,
     onItemClick = onItemClick,
@@ -62,6 +64,7 @@ internal fun ItemsRoute(
 @Composable
 internal fun ItemsScreen(
   uiState: ItemsUiState,
+  accountButton: @Composable () -> Unit,
   onFilterSelect: (StockFilter) -> Unit,
   onStockStatusSelect: (itemId: String, status: StockStatus) -> Unit,
   onItemClick: (itemId: String) -> Unit,
@@ -83,6 +86,7 @@ internal fun ItemsScreen(
       }
       is ItemsUiState.Success -> ItemsContent(
         uiState = uiState,
+        accountButton = accountButton,
         onFilterSelect = onFilterSelect,
         onStockStatusSelect = onStockStatusSelect,
         onItemClick = onItemClick,
@@ -97,6 +101,7 @@ internal fun ItemsScreen(
 @Composable
 private fun ItemsContent(
   uiState: ItemsUiState.Success,
+  accountButton: @Composable () -> Unit,
   onFilterSelect: (StockFilter) -> Unit,
   onStockStatusSelect: (itemId: String, status: StockStatus) -> Unit,
   onItemClick: (itemId: String) -> Unit,
@@ -130,6 +135,7 @@ private fun ItemsContent(
       selectedFilter = uiState.selectedFilter,
       onFilterSelect = onFilterSelect,
       onAddItemClick = onAddItemClick,
+      accountButton = accountButton,
       modifier = Modifier
         .align(Alignment.BottomCenter)
         .windowInsetsPadding(
@@ -191,6 +197,7 @@ private fun ItemsScreenPreview() {
         ),
         selectedFilter = StockFilter.ALL,
       ),
+      accountButton = {},
       onFilterSelect = {},
       onStockStatusSelect = { _, _ -> },
       onItemClick = {},

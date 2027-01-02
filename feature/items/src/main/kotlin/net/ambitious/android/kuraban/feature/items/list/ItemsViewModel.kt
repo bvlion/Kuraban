@@ -18,6 +18,7 @@ import net.ambitious.android.kuraban.core.domain.model.StockStatus
 import net.ambitious.android.kuraban.core.domain.usecase.GetItemsUseCase
 import net.ambitious.android.kuraban.core.domain.usecase.SetShareStatusUseCase
 import net.ambitious.android.kuraban.core.domain.usecase.SetStockStatusUseCase
+import net.ambitious.android.kuraban.core.ui.UI_STATE_STOP_TIMEOUT_MILLIS
 
 @HiltViewModel
 class ItemsViewModel @Inject constructor(
@@ -39,7 +40,7 @@ class ItemsViewModel @Inject constructor(
     }
     .stateIn(
       scope = viewModelScope,
-      started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
+      started = SharingStarted.WhileSubscribed(UI_STATE_STOP_TIMEOUT_MILLIS),
       initialValue = ItemsUiState.Loading,
     )
 
@@ -61,9 +62,5 @@ class ItemsViewModel @Inject constructor(
 
   internal companion object {
     const val SELECTED_FILTER_KEY = "selectedFilter"
-
-    // 回転などで購読が一瞬途切れても読み直さない猶予。5秒は公式のガイドやサンプルの慣習値
-    // https://developer.android.com/topic/libraries/architecture/coroutines
-    private const val STOP_TIMEOUT_MILLIS = 5_000L
   }
 }

@@ -13,6 +13,9 @@
 - 商品の編集（一覧の行を押して商品名と購入場所を変更）
 - 商品の削除（編集画面から。確認してから削除）
 - 下部のツールバーで「すべて」と「なしのみ」を切り替え
+- Googleアカウントでのログインとログアウト（下部のツールバー）。ログインしなくても使え、未ログインの間は匿名ログインになる
+- 初めて使うGoogleアカウントは匿名のアカウントに紐づける。登録済みのアカウントは、そのアカウントでログインする
+- 初回の起動とログアウトの直後は通信が必要（匿名ログインに失敗すると、成功するまでダイアログを閉じられない）
 
 データはメモリ上の仮実装です。アプリのプロセスが終了すると初期値に戻ります。
 
@@ -24,16 +27,20 @@
 graph TD
   app[":app<br>DIの組み立てとナビゲーション"]
   items[":feature:items<br>画面とViewModel"]
-  ui[":core:ui<br>テーマ"]
+  account[":feature:account<br>匿名ログインとログイン・ログアウト"]
+  ui[":core:ui<br>テーマと画面の共通の部品"]
   domain[":core:domain<br>モデル・UseCase・Repository interface<br>純粋なKotlin"]
   data[":core:data<br>Repositoryの実装"]
 
   app --> items
+  app --> account
   app --> data
   app --> domain
   app --> ui
   items --> domain
   items --> ui
+  account --> domain
+  account --> ui
   data --> domain
 ```
 
@@ -57,6 +64,7 @@ graph LR
 | 1 ActivityとNavigation Compose | 画面遷移を型付きの定義にまとめられる |
 | Material 3 Expressiveとdynamic color | 最新のデザインを標準コンポーネントで実現できる。端末の配色になじむ |
 | Hilt | 依存関係の不足をビルド時に検出できる |
+| Firebase Authentication | ログインせずに使い始められる。後からGoogleアカウントに紐づけても利用者のIDが変わらない |
 | マルチモジュール | 依存の向きをGradleで強制できる |
 | `feature → domain ← data` | データの保存先を差し替えても画面に影響しない |
 | UseCaseの層 | 絞り込みなどのロジックをViewModelと切り離してテストできる |
@@ -73,10 +81,23 @@ graph LR
 - JDK 25（`gradle/gradle-daemon-jvm.properties` で指定）
 - Android SDK Platform 37.2（対応端末はAndroid 12以上）
 
+ログインにFirebase Authenticationを使います。Firebaseのプロジェクトは、開発用と公開用に分けています。
+
+| ビルド | パッケージ名 | Firebaseのプロジェクト | 設定ファイル |
+| --- | --- | --- | --- |
+| debug | `net.ambitious.android.kuraban.debug` | `b-kuraban-staging` | `app/src/debug/google-services.json` |
+| release | `net.ambitious.android.kuraban` | `b-kuraban` | `app/src/release/google-services.json` |
+
+設定ファイルはコミットしません。使うビルドのプロジェクトごとに、次の準備をします。
+
+1. Firebaseのプロジェクトを作り、上の表のパッケージ名のAndroidアプリと、そのビルドの署名鍵のSHA-1を登録する
+2. Authenticationで「匿名」と「Google」を有効にする
+3. `google-services.json` をダウンロードして上の場所に置く（2より前に取得したファイルはウェブクライアントIDがないため、ビルドできません）
+
 ```sh
 ./gradlew test lintDebug assembleDebug
 ```
 
-PRと `main` へのpushでは、GitHub Actionsが同じコマンドを実行します。
+PRと `main` へのpushでは、GitHub Actionsが同じ確認に加えて `assembleRelease` を実行します。CIはダミーの `google-services.json` を作るので、Googleへのログインはできません。
 
 利用しているライブラリとバージョンは [`gradle/libs.versions.toml`](gradle/libs.versions.toml) にまとめています。

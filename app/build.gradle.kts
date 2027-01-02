@@ -1,5 +1,6 @@
 plugins {
   alias(libs.plugins.android.application)
+  alias(libs.plugins.google.services)
   alias(libs.plugins.hilt)
   alias(libs.plugins.kotlin.compose)
   alias(libs.plugins.ksp)
@@ -21,6 +22,13 @@ android {
     versionName = "0.1.0"
   }
 
+  buildTypes {
+    debug {
+      // b-kuraban に debug の鍵の OAuth クライアントがあり、同じパッケージ名では staging に登録できないため分ける
+      applicationIdSuffix = ".debug"
+    }
+  }
+
   buildFeatures {
     compose = true
   }
@@ -36,6 +44,7 @@ dependencies {
   implementation(project(":core:data"))
   implementation(project(":core:domain"))
   implementation(project(":core:ui"))
+  implementation(project(":feature:account"))
   implementation(project(":feature:items"))
 
   implementation(platform(libs.androidx.compose.bom))
